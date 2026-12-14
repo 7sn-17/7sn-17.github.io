@@ -30,8 +30,9 @@ published with **GitHub Pages** straight from this repository (no build step).
 │   └── terms.html
 ├── assets/
 │   ├── css/site.css      # the design system (tokens from the app)
-│   ├── js/site.js        # theme + language toggles
+│   ├── js/site.js        # theme + language toggles, live stats, store links
 │   └── img/              # coloured icon set (96–512), favicon, 1200×630 OG
+│       └── stores/       # official APKPure & Uptodown logos (self-hosted)
 └── tool/
     ├── make_assets.mjs   # regenerates the icons/OG (Node built-ins only)
     └── check_site.mjs    # link / structure / accessibility sanity check
@@ -45,12 +46,63 @@ published with **GitHub Pages** straight from this repository (no build step).
 - The stats are **progressive enhancement**: read once from the GitHub Releases
   API and cached for 6 hours, with static fallbacks (v1.0.4 · 29.7 MB · —) and
   no invented numbers when the API is unavailable or rate-limited.
-- Glass sticky header with scroll-shrink, active-section underline, and a
-  mobile drawer (focus trap, Escape to close, body scroll lock, 44px targets).
+- Glass sticky header with scroll-shrink, **centred pill navigation**, a gold
+  download button, a language toggle and a theme toggle; the brand is an icon
+  tile with the Arabic wordmark over a small Latin one. On small screens a
+  mobile drawer (focus trap, Escape to close, body scroll lock, 44px targets)
+  replaces the nav.
+- A «قريبًا على» / "Coming soon to" strip under the hero announcing the
+  **APKPure** and **Uptodown** builds (see *Store badges* below).
 - Scroll-reveal animations that respect `prefers-reduced-motion` and are
   **visible without JavaScript** (the hidden state is gated on a `.js` class).
 - Zero tap-highlight on mobile (`-webkit-tap-highlight-color: transparent` +
   `touch-action: manipulation`).
+
+## Store badges (coming soon)
+
+The landing page carries a small «قريبًا على» / **"Coming soon to"** strip under
+the hero announcing that Khatwa is **coming soon to APKPure and Uptodown**. Until
+the store listings exist, each card is deliberately **disabled**: it is not a
+link, it cannot be focused, it carries `aria-disabled="true"` and a gold
+«قريبًا» / "Soon" pill — so the page never shows a broken or dead store link.
+
+### Official store logos (self-hosted)
+
+Both files live in `assets/img/stores/` and are **never hotlinked** at runtime.
+
+| File | Store | Source (exact URL) | Format |
+| --- | --- | --- | --- |
+| `apkpure.png` | APKPure | `https://image.winudf.com/v2/image/YWRtaW5fU2xpY2UgMS5wbmdfMTUzOTE1MjYwNTY0MQ/icon.png?w=512&fakeurl=1&type=.png` (APKPure's own CDN) | 512×512 PNG |
+| `uptodown.png` | Uptodown | `https://stc.utdstc.com/favicon.png` (Uptodown's own CDN) | 192×192 PNG, transparent |
+
+- These are the stores' **real, coloured marks**, used **unmodified** (no
+  recolour, no greyscale, no mask) under each store's own name only **to
+  identify the store** the app will be published on (nominative use). APKPure and
+  Uptodown are trademarks of their respective owners; this repo claims no
+  affiliation beyond listing the app.
+- APKPure's current mark is the **green** "A" (its own wordmark paints ".com" in
+  green); Uptodown's is the **teal** chevron (`#00AAD5`). Each logo sits on a
+  white rounded tile, so both read correctly on the light **and** dark themes
+  without touching the artwork.
+
+### Adding the two links later (one line)
+
+Paste the published URLs in **one** place — the `STORES` object at the top of
+`assets/js/site.js`:
+
+```js
+var STORES = {
+  apkpure: "https://apkpure.com/…",   // ← paste the APKPure listing URL
+  uptodown: "https://uptodown.com/…"  // ← paste the Uptodown listing URL
+};
+```
+
+Alternatively set `data-store-url="https://…"` on the matching
+`<article class="store-card">` in `index.html` and `en/index.html` (either place
+works). The moment a URL is non-empty, `site.js` turns that card into a real,
+keyboard-focusable link (`target="_blank" rel="noopener noreferrer"`), removes
+`aria-disabled`, hides the «قريبًا» pill and enables the hover/focus styles.
+An empty URL keeps the disabled card exactly as designed.
 
 ## App
 

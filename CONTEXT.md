@@ -74,8 +74,9 @@ from Google Fonts. Radii 12/14/18/20/26, page gutter 20px.
 
 ## CSS class vocabulary (use these; nothing else)
 Layout: `.wrap` · `section` · `.section-head` (+ `.eyebrow`, `h2`, `p`)
-Header: `.site-header` `.header-inner` `.brand` (`.brand-ar`) `.nav` `.header-actions`
-Theme/lang: `.icon-btn` (ids `theme-toggle`, `menu-toggle`; nav id `primary-nav`)
+Header: `.site-header` `.header-inner` `.brand` (`.brand-icon` + `.brand-mark`, `.brand-word` → `.brand-ar` / `.brand-en`) `.nav` `.header-actions` `.header-cta` `.lang-toggle`
+Theme/lang: `.icon-btn` (ids `theme-toggle`, `menu-toggle`; nav id `primary-nav`; lang link class `.lang-toggle`)
+Stores: `.stores` `.stores-head` `.stores-grid` `.store-card` `.store-logo` `.store-info` `.store-ar` `.store-soon` `.store-link` `.stores-note`
 Hero: `.hero` (`.hero-inner` `.hero-icon` `.hero-tagline` `.hero-lead`
 `.hero-cta` `.hero-meta`)
 Buttons: `.btn` + `.btn-gold` / `.btn-ghost` / `.btn-outline`
@@ -136,31 +137,36 @@ Helpers: `.visually-hidden` `.skip-link`
 
 ## Exact header (translate the labels)
 
+The header is a stacked **brand lockup** (icon tile + Arabic wordmark over a
+small Latin one), a **centred pill nav**, a gold **`.header-cta`** download
+button, a **`.lang-toggle`** and the theme toggle. At ≤860px the nav becomes the
+drawer (`.menu-toggle`) and `.header-cta` is hidden.
+
 ```html
 <a class="skip-link" href="#main">تخطَّ إلى المحتوى</a>   <!-- /en/: Skip to content -->
-<header class="site-header">
+<header class="site-header" id="site-header">
   <div class="wrap header-inner">
     <a class="brand" href="./" aria-label="خطوة — الرئيسية">
-      <img src="assets/img/icon-192.png" alt="" width="34" height="34">
-      <span class="brand-ar" aria-hidden="true">خطوة</span>
-      <span class="visually-hidden">خطوة</span>
+      <span class="brand-icon"><img class="brand-mark" src="assets/img/icon-96.png" alt="" width="34" height="34" decoding="async"></span>
+      <span class="brand-word">
+        <span class="brand-ar" lang="ar">خطوة</span>
+        <span class="brand-en" lang="en">Khatwa</span>
+      </span>
     </a>
-    <button class="icon-btn menu-toggle" id="menu-toggle" aria-expanded="false"
+    <button type="button" class="icon-btn menu-toggle" id="menu-toggle" aria-expanded="false"
             aria-controls="primary-nav" aria-label="القائمة">
       <svg …>{{ menu icon }}</svg>
     </button>
     <nav class="nav" id="primary-nav" aria-label="التنقل الرئيسي">
-      <a href="index#features">المزايا</a>
-      <a href="index#how">كيف يعمل</a>
-      <a href="index#faq">الأسئلة</a>
-      <a href="privacy">الخصوصية</a>
+      <a href="#features">المزايا</a>
+      <a href="#how">كيف يعمل</a>
+      <a href="privacy" aria-current="page">الخصوصية</a>
       <a href="terms">الشروط</a>
     </nav>
     <div class="header-actions">
-      <a class="icon-btn" href="../en/…" hreflang="en" data-lang="en">
-        <svg …>{{ globe icon }}</svg><span>English</span>
-      </a>
-      <button class="icon-btn" id="theme-toggle" type="button" aria-pressed="false"
+      <a class="header-cta" href="https://github.com/7sn-17/khatwa/releases/latest/download/Khatwa.apk">تحميل</a>
+      <a class="icon-btn lang-toggle" href="en/" hreflang="en" data-lang="en" aria-label="Switch to English"><span lang="en">EN</span></a>
+      <button type="button" class="icon-btn" id="theme-toggle" aria-pressed="false"
               data-label-light="التبديل إلى الوضع الليلي" data-label-dark="التبديل إلى الوضع النهاري"
               aria-label="التبديل إلى الوضع الليلي">
         <svg class="icon-sun" …>{{ sun }}</svg>
@@ -172,8 +178,44 @@ Helpers: `.visually-hidden` `.skip-link`
 ```
 
 **Link rules:** on the root (AR) pages use `href="privacy"`, `href="terms"`,
-`href="en/"`, and section anchors `href="index#features"`. On `/en/` pages use
-`href="../privacy"`, `href="../terms"`, `href="../"`, and `href="index#features"`.
+`href="en/"`, and section anchors `href="#features"`. On `/en/` pages use
+`href="../privacy"`, `href="../terms"`, `href="../"`, and `href="#features"`.
+
+## Exact stores strip (translate the labels)
+
+A disabled "coming soon" strip sits directly **under the hero and above
+`#features`** on the two landing pages. No `<a>` has an `href` until a store URL
+is set (see the site README → *Store badges*), so nothing is ever a dead link.
+
+```html
+<section class="stores" aria-labelledby="stores-title">
+  <div class="wrap">
+    <div class="stores-head reveal">
+      <h2 id="stores-title">قريبًا على</h2>       <!-- /en/: Coming soon to -->
+      <p>ستجد «خطوة» قريبًا في متاجر أندرويد المستقلة أيضاً.</p>
+    </div>
+    <div class="stores-grid">
+      <article class="store-card reveal" data-store="apkpure" data-store-url="" aria-disabled="true" tabindex="-1">
+        <span class="store-logo"><img src="assets/img/stores/apkpure.png" alt="APKPure" width="56" height="56" loading="lazy" decoding="async"></span>
+        <div class="store-info"><h3>APKPure</h3><p>نسخة مستقلة للمتجر</p></div>
+        <span class="store-soon">قريبًا</span>       <!-- /en/: Soon -->
+        <a class="store-link" hidden></a>
+      </article>
+      <article class="store-card reveal" data-store="uptodown" data-store-url="" aria-disabled="true" tabindex="-1">
+        <span class="store-logo"><img src="assets/img/stores/uptodown.png" alt="Uptodown" width="56" height="56" loading="lazy" decoding="async"></span>
+        <div class="store-info"><h3>Uptodown <span class="store-ar" lang="ar">أبتوداون</span></h3><p>متجر عالمي موثوق</p></div>
+        <span class="store-soon">قريبًا</span>
+        <a class="store-link" hidden></a>
+      </article>
+    </div>
+    <p class="stores-note">هذه المتاجر ليست متاحة بعد؛ سنضيف الروابط فور نشر النسخة.</p>
+  </div>
+</section>
+```
+
+> **«قريبًا» spelling:** the tanween (U+064B) goes on the **ب** (U+0628), *before*
+> the alif — `ق ر ي ب ً ا`, never «قريباً» with the tanween over the alif.
+
 
 ## Exact footer (translate the labels)
 

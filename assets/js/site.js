@@ -9,6 +9,16 @@
   var THEME_KEY = "khatwa-theme";
   var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  /* ------------------- store links (fill these in later) ---------------- */
+  // The one place to paste the published store URLs. Empty string = the card
+  // stays a disabled «قريبًا» card and no link is ever rendered; a non-empty
+  // URL turns the whole card into an accessible link to that store. A card's
+  // own data-store-url attribute is also honoured, so either place works.
+  var STORES = {
+    apkpure: "",
+    uptodown: ""
+  };
+
   /* ------------------------------- theme -------------------------------- */
   var toggle = document.getElementById("theme-toggle");
   function currentTheme() {
@@ -107,6 +117,29 @@
     });
   });
 
+  /* ---------------------------- store strip ----------------------------- */
+  // Progressive enhancement for the «قريبًا على» cards: with no URL they stay
+  // exactly as authored (disabled, no link). With a URL they become real,
+  // keyboard-focusable links and the «قريبًا» pill is hidden.
+  document.querySelectorAll("[data-store]").forEach(function (card) {
+    var key = card.getAttribute("data-store");
+    var url = (card.getAttribute("data-store-url") || STORES[key] || "").trim();
+    if (!url) return;
+    var link = card.querySelector(".store-link");
+    if (!link) return;
+    var name = card.querySelector("h3");
+    var label = name ? name.textContent.replace(/\s+/g, " ").trim() : key;
+    link.setAttribute("href", url);
+    link.setAttribute("target", "_blank");
+    link.setAttribute("rel", "noopener noreferrer");
+    link.setAttribute("aria-label", label + (root.lang === "ar" ? " — فتح في المتجر" : " — open store"));
+    link.hidden = false;
+    var soon = card.querySelector(".store-soon");
+    if (soon) soon.hidden = true;
+    card.removeAttribute("aria-disabled");
+    card.removeAttribute("tabindex");
+  });
+
   /* ----------------------------- scroll reveal -------------------------- */
   var revealEls = Array.prototype.slice.call(document.querySelectorAll(".reveal"));
   if (revealEls.length) {
@@ -158,9 +191,14 @@
   /* ------------------------ live release statistics --------------------- */
   // Progressive enhancement: the HTML already shows honest static fallbacks.
   // We only ever replace a value with a number the GitHub API actually gave us.
-  var CACHE_KEY = "khatwa-gh-stats-v1";
+  var CACHE_KEY = "khatwa-gh-stats-v2";
   var TTL = 6 * 60 * 60 * 1000; // 6 hours
   var API = "https://api.github.com/repos/7sn-17/khatwa/releases?per_page=100";
+  // The downloads figure is GitHub's own download_count summed over every
+  // release for the two installers only (Khatwa.apk, Khatwa-armeabi-v7a.apk).
+  // OTA .fptc patches and update.json are deliberately excluded: the number
+  // counts app installs, not hotfixes. A value the API did not give us is
+  // never invented — the static "—" stands.
 
   function readCache() {
     try {
