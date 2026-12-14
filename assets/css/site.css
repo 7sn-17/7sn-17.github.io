@@ -417,11 +417,11 @@ section {
   transition: transform var(--dur) var(--ease);
 }
 
-.nav a[aria-current="page"] {
+.nav a[aria-current] {
   color: var(--pri);
 }
 
-.nav a[aria-current="page"]::after,
+.nav a[aria-current]::after,
 .nav a:hover::after {
   transform: scaleX(1);
 }

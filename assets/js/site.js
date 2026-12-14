@@ -132,6 +132,29 @@
     }
   }
 
+  /* --------------------------- scroll-spy nav --------------------------- */
+  // Underline the section the reader is actually in (landing pages only).
+  var sectionLinks = Array.prototype.slice.call(document.querySelectorAll('.nav a[href^="#"]'));
+  if (sectionLinks.length && "IntersectionObserver" in window) {
+    var byId = {};
+    sectionLinks.forEach(function (a) {
+      var el = document.getElementById(a.getAttribute("href").slice(1));
+      if (el) byId[el.id] = a;
+    });
+    if (Object.keys(byId).length) {
+      var spy = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (!en.isIntersecting) return;
+          var active = byId[en.target.id];
+          if (!active) return;
+          sectionLinks.forEach(function (a) { a.removeAttribute("aria-current"); });
+          active.setAttribute("aria-current", "true");
+        });
+      }, { rootMargin: "-45% 0px -50% 0px", threshold: 0 });
+      Object.keys(byId).forEach(function (id) { spy.observe(document.getElementById(id)); });
+    }
+  }
+
   /* ------------------------ live release statistics --------------------- */
   // Progressive enhancement: the HTML already shows honest static fallbacks.
   // We only ever replace a value with a number the GitHub API actually gave us.
