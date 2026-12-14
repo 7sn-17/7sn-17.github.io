@@ -1,0 +1,297 @@
+# Khatwa website — build brief (read me first)
+
+This is the shared context for the site build. It is **not** shipped; it is the
+contract for every workstream so the pages stay consistent.
+
+- **Repo / working dir:** `/data/data/com.termux/files/home/7sn-17.github.io`
+- **Live base (canonical):** `https://7sn-17.github.io`
+- **Read-only source of truth:** the `7sn-17/khatwa` app repo. **Never write to it.**
+- **Stack:** hand-written HTML5 + CSS (`assets/css/site.css`) + a tiny
+  `assets/js/site.js`. **No frameworks, no build step, no bundler.** Everything
+  static.
+
+## Hard rules (a violation is a failure)
+1. **Self-contained static pages.** No external JS/CSS except Google Fonts.
+2. **Relative paths only** for every internal link and asset, so the site works
+   as a user site (`/`) *and* a project site (`/repo/`):
+   - from the root pages: `assets/...`, `privacy`, `terms`, `en/`
+   - from the `/en/` pages: `../assets/...`, `../privacy`, `../terms`, `../`
+3. **`<html lang>` and `dir` are correct per language:** Arabic at the root is
+   `lang="ar" dir="rtl"`; English under `/en/` is `lang="en" dir="ltr"`.
+4. **Bilingual parity.** Every section that exists in Arabic must exist in
+   English, in the same order, saying the same thing.
+5. **Accessibility:** exactly one `<h1>` per page, no skipped heading levels,
+   landmarks (`header`/`nav`/`main`/`footer`), labelled controls, `alt` on every
+   image, logical properties for spacing (never `left`/`right` for layout).
+6. **No placeholder text.** Real, verified facts only (see the inventory).
+7. **No emoji as icons.** Use the inline SVG icons from the set below.
+8. Keep the class vocabulary below — do not invent new component classes.
+
+## Verified facts (use these; never invent others)
+
+- App id: `com.hasan.khatwa` · Name: **خطوة / Khatwa** · Tagline: **«خطوة نحو رضا الله» / "Khatwa — Step towards Allah's pleasure"**
+- Platform: **Android 7.0+** (armeabi-v7a and arm64-v8a). Language: Arabic-first.
+  **Free — no ads, no in-app purchases, no selling of data.**
+- Source: `https://github.com/7sn-17/khatwa` · Latest release:
+  `https://github.com/7sn-17/khatwa/releases/latest`
+- Direct APK: `https://github.com/7sn-17/khatwa/releases/latest/download/Khatwa.apk`
+- Contact: **email `hasantaha5689@gmail.com`** (primary, used for privacy
+  requests and account-deletion requests) · WhatsApp
+  `https://wa.me/963984623461` (+963 984 623 461) · Telegram `https://t.me/DOVx3`
+- Owner / copyright: **Hasan (@7sn-17)**, © 2026. Proprietary, free & non-commercial.
+- Effective date for legal pages: **14 December 2026**.
+
+### Verified data & subprocessors (for the legal text)
+- **On Supabase** (Postgres, EU `eu-central-1`, Row Level Security): Google
+  account identity + email; profile (display name, avatar URL, invitation code);
+  groups (name, code, pages/day, status); membership & reading activity
+  (assignments, completions with idempotency key, bids/mazayada, points, streaks,
+  freezes, leaderboards, khatmah records); the saved reading position; in-group
+  reports/warnings/announcements; notifications log (kept 10 days) and
+  preferences; device token (Firebase Installation ID) plus the IP captured at
+  registration; an insert-only admin audit trail.
+- **On the device only (never on the server):** the downloaded mushaf page
+  images, theme, reading direction, reminder times, and offline queues.
+- **Subprocessors:** Supabase (database/auth/realtime/functions, EU); Google
+  Sign-In (the only login method); Google Firebase Cloud Messaging (push),
+  Firebase Analytics (usage) and Crashlytics (crashes); ImageKit (avatar/group
+  image hosting, signed uploads); GitHub (APK/patch downloads, update catalogs
+  and the mushaf page images) with jsDelivr as a catalog mirror.
+- **Account deletion:** in-app, or by email request. It transfers any group the
+  member owns to the oldest remaining member (or ends the group if no one is
+  left), removes the profile and all memberships/activity, and deletes the login.
+- **Mushaf attribution:** the 604 printed page images are the Maknoon Hafs pages,
+  downloaded from their public source as published. Non-monetary: points,
+  streaks, rankings, invitations and mazayada have **no cash value**.
+- **Anti-abuse:** one referral per account, no self-referral; only a referred
+  friend who finishes their first wird counts on the invitations board; wrong
+  invite codes are rate-limited.
+
+## Design tokens (already in `assets/css/site.css` — just use the classes)
+Emerald/mint light + deep dark + gold, exactly the app's palette. Fonts:
+**IBM Plex Sans Arabic** (UI) and **Amiri** (display/Arabic headings), loaded
+from Google Fonts. Radii 12/14/18/20/26, page gutter 20px.
+
+## CSS class vocabulary (use these; nothing else)
+Layout: `.wrap` · `section` · `.section-head` (+ `.eyebrow`, `h2`, `p`)
+Header: `.site-header` `.header-inner` `.brand` (`.brand-ar`) `.nav` `.header-actions`
+Theme/lang: `.icon-btn` (ids `theme-toggle`, `menu-toggle`; nav id `primary-nav`)
+Hero: `.hero` (`.hero-inner` `.hero-icon` `.hero-tagline` `.hero-lead`
+`.hero-cta` `.hero-meta`)
+Buttons: `.btn` + `.btn-gold` / `.btn-ghost` / `.btn-outline`
+Cards: `.grid` `.grid-3` `.grid-4` `.card` `.tile` (`.tile-gold`)
+Steps: `.steps` `.step`
+Safety: `.safety` `.safety-head` `.safety-grid` `.safety-item`
+FAQ: `.faq` (`details`/`summary`)
+Footer: `.site-footer` `.footer-grid` `.footer-brand` `.footer-col` `.footer-bottom` `.footer-verse`
+Legal: `.doc-hero` `.doc-meta` `.doc-layout` `.toc` `.doc` `.callout` `.table-wrap` `.compliance`
+404: `.error-page` (`.code` `.links`)
+Helpers: `.visually-hidden` `.skip-link`
+
+## Exact `<head>` (adapt the marked fields per page)
+
+```html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">            <!-- /en/ pages: lang="en" dir="ltr" -->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>…</title>
+<meta name="description" content="…">
+<link rel="canonical" href="https://7sn-17.github.io/PATH">
+<link rel="alternate" hreflang="ar" href="https://7sn-17.github.io/…">
+<link rel="alternate" hreflang="en" href="https://7sn-17.github.io/en/…">
+<link rel="alternate" hreflang="x-default" href="https://7sn-17.github.io/…">
+<meta name="theme-color" content="#0E4F45">
+<!-- Open Graph + Twitter -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Khatwa · خطوة">
+<meta property="og:title" content="…">
+<meta property="og:description" content="…">
+<meta property="og:url" content="https://7sn-17.github.io/PATH">
+<meta property="og:image" content="https://7sn-17.github.io/assets/img/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ar_SY">      <!-- /en/ pages: en_US -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="…">
+<meta name="twitter:description" content="…">
+<meta name="twitter:image" content="https://7sn-17.github.io/assets/img/og-image.png">
+<link rel="icon" href="/assets/img/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/img/favicon-16.png">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/css/site.css">   <!-- /en/: ../assets/css/site.css -->
+<script>/* no-FOUC theme boot — paste verbatim */
+(function(){try{var t=localStorage.getItem('khatwa-theme');if(t!=='light'&&t!=='dark'){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
+</script>
+</head>
+```
+
+> Note: favicon/apple-touch/OG URLs are absolute (`/assets/...`) so they resolve
+> from any path depth; `href` links and the main stylesheet are relative.
+
+## Exact header (translate the labels)
+
+```html
+<a class="skip-link" href="#main">تخطَّ إلى المحتوى</a>   <!-- /en/: Skip to content -->
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="./" aria-label="خطوة — الرئيسية">
+      <img src="assets/img/icon-192.png" alt="" width="34" height="34">
+      <span class="brand-ar" aria-hidden="true">خطوة</span>
+      <span class="visually-hidden">خطوة</span>
+    </a>
+    <button class="icon-btn menu-toggle" id="menu-toggle" aria-expanded="false"
+            aria-controls="primary-nav" aria-label="القائمة">
+      <svg …>{{ menu icon }}</svg>
+    </button>
+    <nav class="nav" id="primary-nav" aria-label="التنقل الرئيسي">
+      <a href="index#features">المزايا</a>
+      <a href="index#how">كيف يعمل</a>
+      <a href="index#faq">الأسئلة</a>
+      <a href="privacy">الخصوصية</a>
+      <a href="terms">الشروط</a>
+    </nav>
+    <div class="header-actions">
+      <a class="icon-btn" href="../en/…" hreflang="en" data-lang="en">
+        <svg …>{{ globe icon }}</svg><span>English</span>
+      </a>
+      <button class="icon-btn" id="theme-toggle" type="button" aria-pressed="false"
+              data-label-light="التبديل إلى الوضع الليلي" data-label-dark="التبديل إلى الوضع النهاري"
+              aria-label="التبديل إلى الوضع الليلي">
+        <svg class="icon-sun" …>{{ sun }}</svg>
+        <svg class="icon-moon" …>{{ moon }}</svg>
+      </button>
+    </div>
+  </div>
+</header>
+```
+
+**Link rules:** on the root (AR) pages use `href="privacy"`, `href="terms"`,
+`href="en/"`, and section anchors `href="index#features"`. On `/en/` pages use
+`href="../privacy"`, `href="../terms"`, `href="../"`, and `href="index#features"`.
+
+## Exact footer (translate the labels)
+
+```html
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <img src="assets/img/icon-192.png" alt="" width="44" height="44">
+        <div>
+          <strong>خطوة</strong>
+          <p>رفيقك في ورد القرآن اليومي — مجّاناً، بلا إعلانات، وبياناتك لك.</p>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h2>التطبيق</h2>
+        <ul>
+          <li><a href="https://github.com/7sn-17/khatwa/releases/latest">تحميل التطبيق</a></li>
+          <li><a href="https://github.com/7sn-17/khatwa">الشيفرة المصدرية</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h2>تواصل وقانون</h2>
+        <ul>
+          <li><a href="privacy">سياسة الخصوصية</a></li>
+          <li><a href="terms">شروط الاستخدام</a></li>
+          <li><a href="mailto:hasantaha5689@gmail.com">hasantaha5689@gmail.com</a></li>
+          <li><a href="https://wa.me/963984623461">واتساب</a> · <a href="https://t.me/DOVx3">تلغرام</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span id="year">2026</span> Hasan (@7sn-17) — Khatwa · <code>com.hasan.khatwa</code></span>
+      <span class="footer-verse">﴿ وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا ﴾</span>
+    </div>
+  </div>
+</footer>
+<script src="assets/js/site.js" defer></script>   <!-- /en/: ../assets/js/site.js -->
+```
+
+## Inline SVG icons (24×24, stroke-based, `stroke="currentColor"` `fill="none"`
+`stroke-width="1.8"` `stroke-linecap="round"` `stroke-linejoin="round"`,
+`aria-hidden="true"`, `focusable="false"` unless the parent already labels it)
+
+- **menu** `<path d="M4 7h16M4 12h16M4 17h16"/>`
+- **globe** `<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 2.5 15.3 0 18M12 3c-2.5 2.7-2.5 15.3 0 18"/>`
+- **sun** `<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>`
+- **moon** `<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>`
+- **download** `<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>`
+- **book-open** `<path d="M12 6.5C10 5 7 4.5 3 4.5v13c4 0 7 .5 9 2 2-1.5 5-2 9-2v-13c-4 0-7 .5-9 2z"/><path d="M12 6.5v13"/>`
+- **users** `<path d="M16 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1"/><circle cx="9" cy="8" r="3.2"/><path d="M22 19v-1a4 4 0 0 0-3-3.9M15.5 5.2a3.2 3.2 0 0 1 0 5.6"/>`
+- **flame** `<path d="M12 22c4 0 6-2.7 6-6 0-4-3-6-3-10-2 1-3 2.5-3 4.5C10 8 8 6 8 6c-1 6-2 7-2 10 0 3.3 2 6 6 6z"/>`
+- **trophy** `<path d="M7 4h10v4a5 5 0 0 1-10 0V4z"/><path d="M7 5H4v2a3 3 0 0 0 3 3M17 5h3v2a3 3 0 0 1-3 3M9 20h6M12 13v7"/>`
+- **book-plus / mazayada** `<path d="M12 6.5C10 5 7 4.5 3 4.5v13c4 0 7 .5 9 2 2-1.5 5-2 9-2v-13c-4 0-7 .5-9 2z"/><path d="M12 9v6M9 12h6"/>`
+- **shield-check** `<path d="M12 3l7 3v6c0 4.4-3 7.7-7 9-4-1.3-7-4.6-7-9V6z"/><path d="M9 12l2 2 4-4"/>`
+- **lock** `<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>`
+- **eye-off / minimisation** `<path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.1A9.5 9.5 0 0 1 21 12a9.6 9.6 0 0 1-2.2 3M6.6 6.6A9.6 9.6 0 0 0 3 12c1.5 3 4.9 5 9 5a9.5 9.5 0 0 0 3.4-.6"/>`
+- **trash / delete** `<path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13"/>`
+- **server / cloud** `<rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/>`
+- **bell** `<path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>`
+- **smartphone** `<rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M11 18.5h2"/>`
+- **check** `<path d="M4 12l5 5L20 6"/>`
+- **arrow** (use `→`; in RTL it mirrors automatically) — prefer an SVG `<path d="M5 12h14M13 6l6 6-6 6"/>` for the CTA.
+
+## Page ownership & requirements
+
+### Workstream A — landing + 404 (`index.html`, `en/index.html`, `404.html`)
+Landing sections, in order (AR and EN identical):
+1. **Hero** — `.hero-icon` (app icon), `h1` = «خطوة» (AR) / "Khatwa" (EN),
+   `.hero-tagline` = «خطوة نحو رضا الله», a one-sentence `.hero-lead`, the gold
+   CTA (`.btn-gold`) → `https://github.com/7sn-17/khatwa/releases/latest`
+   labelled «تحميل التطبيق مجاناً» / "Download for Android", a ghost
+   `.btn-ghost` → the source repo, and `.hero-meta` (Android 7+ · Free · Arabic ·
+   Works offline).
+2. **Features** (`#features`) — 6 `.card`s with `.tile` icons (book-open, users,
+   flame, trophy, book-plus, shield-check): mushaf reader · group wird · streaks
+   · points & leaderboard · mazayada · private & free.
+3. **How it works** (`#how`) — 4 `.step`s.
+4. **Data safety** (`.safety`) — 4 `.safety-item`s (no ads/no data selling ·
+   data minimisation · Row Level Security · delete your account anytime), with a
+   link to the privacy policy.
+5. **FAQ** (`#faq`) — 6 `<details>` (is it free? · which phones? · is it only
+   Arabic? · how is my data handled? · what is a mazayada? · how do I delete my
+   account?).
+6. Header + footer per the templates above.
+`404.html` uses `.error-page` with links home / privacy / terms; bilingual
+(match the requested path language with a tiny inline script if you like, or
+show both languages in one page).
+
+### Workstream B — legal (`privacy.html`, `terms.html`, `en/privacy.html`, `en/terms.html`)
+Use `.doc-hero` (eyebrow, `h1`, intro, `.doc-meta` with the effective date) and
+`.doc-layout` (sticky `.toc` + `.doc`). Numbered `<section id="...">` with
+`<h2><span class="n">1.</span> …</h2>`. AR and EN must be legally equivalent.
+- **Privacy (14 sections):** 1 who we are & contact · 2 what data we process ·
+  3 why & legal bases · 4 subprocessors (table) · 5 retention & automatic
+  cleanup · 6 security (TLS, RLS, least privilege) · 7 your rights · 8 account
+  deletion (steps + email) · 9 children · 10 international transfers · 11 no
+  sale, no ads, no tracking-for-ads · 12 changes to the policy · 13 offline &
+  device-only data · 14 contact.
+- **Terms (15 sections):** 1 acceptance & eligibility · 2 the service · 3
+  accounts & security · 4 acceptable use (incl. referral/mazayada anti-abuse) ·
+  5 your content & licence · 6 Quran / mushaf attribution & accuracy disclaimer ·
+  7 gamification disclaimer (non-monetary, no cash value, no wagering) ·
+  8 updates & availability (APK + OTA, no SLA) · 9 intellectual property &
+  open-source notices · 10 termination & deletion · 11 disclaimer of warranties ·
+  12 limitation of liability · 13 indemnification · 14 governing law (neutral) ·
+  15 changes & contact.
+- End both pages with the bilingual **`.compliance` "Store Compliance Summary"**
+  block (a `<dl>` of key facts: app id, category, price, data collected,
+  subprocessors, deletion path, contact, target audience, no ads).
+
+### Workstream C — platform (`robots.txt`, `sitemap.xml`) + QA
+`robots.txt`: allow all, `Sitemap: https://7sn-17.github.io/sitemap.xml`.
+`sitemap.xml`: the 6 canonical URLs, each with `xhtml:link` alternate `ar`/`en`
+entries; correct absolute URLs, no trailing-slash surprises.
+
+## Verification (Phase 4) — every page must pass
+- `/` `/privacy` `/terms` `/en/` `/en/privacy` `/en/terms` all HTTP 200.
+- Every internal link resolves; AR↔EN switcher lands on the **same** page.
+- One `<h1>`, ordered headings, all images have `alt`, all controls labelled.
+- No `http://` asset (mixed content), no console errors, no leftover `TODO`.
