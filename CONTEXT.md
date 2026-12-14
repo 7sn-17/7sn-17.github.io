@@ -383,22 +383,25 @@ entries; correct absolute URLs, no trailing-slash surprises.
   the image URL. `make_assets.mjs` no longer generates the OG image.
 - Docs (`README.md`, `CONTEXT.md`) updated to match.
 
-## Iteration 4 — GoatCounter analytics (applied)
+## Iteration 4 — analytics on Umami Cloud (applied)
 
-- **Account** `7sn-17`, dashboard https://7sn-17.goatcounter.com. The snippet
-  (`async src="https://gc.zgo.at/count.js"`) is placed once, before `</body>`,
-  **before** `assets/js/analytics.js` (deferred) so `window.goatcounter` exists.
-- **No `data-goatcounter-click`** anywhere: all custom events go through the
-  delegated `data-gc-event` mechanism in `analytics.js`, so a click is never
-  counted twice. Pageviews stay automatic via `count.js`.
-- **Events**: downloads (64/32), lang-switch, theme-toggle, nav, footer legal,
-  github-source, contacts, `outbound-<host>`, `faq-open`, `scroll-50/90`,
-  `page-404`. Full table in `README.md`. Store cards stay untagged while disabled.
-- **Resilience**: `gcEvent()` queues when the library is late (polls up to 5 s),
-  and every path is wrapped in try/catch — a blocked GoatCounter is a silent
-  no-op with zero console errors.
-- **Legal**: privacy policy gains section **12 «تحليلات الموقع (GoatCounter)» /
-  "Website analytics (GoatCounter)"** (sections 12–14 renumbered to 13–15), a TOC
-  entry, a compliance-summary line, and a «آخر تحديث / Last updated» date.
-  Effective date stays 14 December 2026.
-- **No CSP / referrer meta exist**, so nothing was added there.
+- **Account**: website id `656e3f40-df70-45b8-b2e8-3d13e5a94e90`, dashboard
+  https://cloud.umami.is. The snippet
+  (`defer src="https://cloud.umami.is/script.js"`) sits once, before
+  `</body>`, **ahead of** the deferred `assets/js/analytics.js`.
+- **Static events** use `data-umami-event` (+ the short props
+  `data-umami-event-lang`, `data-umami-event-placement`); **dynamic events**
+  use `umami.track(name, props)` in `analytics.js`: `theme-toggle`,
+  `faq-open`, `scroll-50/90`, `engaged-30s/120s`, `page-404`, `outbound`.
+  Umami's own script records pageviews and the `[data-umami-event]` clicks, so
+  nothing is counted twice (the outbound listener skips tagged elements).
+- **Resilience**: `umami.track()` is wrapped in try/catch and queued (poll
+  ≤ 5 s) until the library appears — a blocked tracker is a silent no-op with
+  zero console errors.
+- **Legal**: privacy §12 is «تحليلات الموقع (Umami)» / "Website analytics
+  (Umami)". Effective date stays 14 December 2026; the last-updated line reads
+  15 December 2026.
+- **No CSP / referrer meta exist**, so nothing was added there. If a CSP is ever
+  introduced, allow `script-src https://cloud.umami.is` and
+  `connect-src https://gateway.umami.is` (the tracker's real endpoint is
+  `https://gateway.umami.is/api/send`).

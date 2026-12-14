@@ -1,15 +1,18 @@
-/* Khatwa website · GoatCounter events (cookieless, no cookies, no personal data).
-   ------------------------------------------------------------------------------
-   Progressive enhancement only. If count.js is missing, slow or blocked
-   (ad-blockers, offline), every call is a silent no-op: nothing on the page
-   changes, nothing throws, and the console stays clean.
+/* Khatwa website · Umami Cloud events (cookieless, no personal data).
+   --------------------------------------------------------------------------
+   Umami's own script.js records pageviews, referrers, UTM, devices, countries,
+   sessions and bounce/visit metrics automatically, and it tracks clicks on
+   [data-umami-event] elements itself. This file adds only the *dynamic* events
+   Umami cannot know about, via umami.track(name, props).
 
-   Pageviews are recorded automatically by GoatCounter's own count.js. This file
-   adds *events* only, each sent with { event: true }.
+   Progressive enhancement: if script.js is missing, slow or blocked, every call
+   is a silent no-op (a small in-memory queue flushes once umami appears). Nothing
+   here throws, and the page is unaffected with JavaScript disabled.
 
-   Event names are lowercase ASCII with hyphens; the taxonomy is documented in
-   README.md → "Analytics (GoatCounter)". Explicit [data-gc-event] always wins,
-   so a click can never be counted twice. */
+   Event names are lowercase ASCII with hyphens; the taxonomy lives in
+   README.md → "Analytics (Umami Cloud)". Umami tracks the static
+   [data-umami-event] clicks on its own, so nothing here re-tracks them and a
+   click is never counted twice. */
 (function () {
   "use strict";
 
@@ -17,29 +20,25 @@
   var flushing = false;
 
   function lib() {
-    return window.goatcounter && typeof window.goatcounter.count === "function";
+    return window.umami && typeof window.umami.track === "function";
   }
-
-  function send(path, title) {
+  function send(name, props) {
     try {
-      window.goatcounter.count({ path: path, title: title, event: true });
+      window.umami.track(name, props || {});
     } catch (e) { /* blocked or bad state: ignore */ }
   }
-
   function flush() {
     if (flushing || !lib()) return;
     flushing = true;
     var q = queue;
     queue = [];
-    for (var i = 0; i < q.length; i++) send(q[i].path, q[i].title);
+    for (var i = 0; i < q.length; i++) send(q[i].name, q[i].props);
   }
-
-  /* Queue if the library is not ready yet (it is `async`), then flush. */
-  function gcEvent(path, title) {
+  function ev(name, props) {
     try {
-      if (!path) return;
-      if (lib()) send(path, title);
-      else if (queue.length < 50) queue.push({ path: String(path), title: String(title == null ? "" : title) });
+      if (!name) return;
+      if (lib()) send(name, props);
+      else if (queue.length < 50) queue.push({ name: String(name), props: props || {} });
     } catch (e) { /* never throw */ }
   }
 
@@ -50,89 +49,35 @@
     window.setTimeout(function () { wait(n - 1); }, 100);
   })(50);
 
-  /* --------------------------- tiny helpers --------------------------- */
-  function lang() {
-    return (document.documentElement.getAttribute("lang") || "ar").toLowerCase().indexOf("en") === 0 ? "en" : "ar";
-  }
-  function L(ar, en) { return lang() === "ar" ? ar : en; }
-  function trunc(s, n) {
-    s = String(s == null ? "" : s).replace(/\s+/g, " ").trim();
-    return s.length > n ? s.slice(0, n - 1) + "\u2026" : s;
-  }
-  function here() { return trunc(location.pathname || "/", 120) + " \u00b7 " + (lang() === "ar" ? "AR" : "EN"); }
+  var LANG = (document.documentElement.getAttribute("lang") || "ar").toLowerCase().indexOf("en") === 0 ? "en" : "ar";
 
-  /* ------------------------------ clicks ------------------------------ */
-  document.addEventListener("click", function (e) {
-    try {
-      var node = e.target;
-      if (!node || !node.closest) return;
-
-      // 1) Explicit event — wins outright, never falls through to outbound.
-      var marked = node.closest("[data-gc-event]");
-      if (marked) {
-        var ev = marked.getAttribute("data-gc-event");
-        var title = marked.getAttribute("data-gc-title") || marked.getAttribute("aria-label") || marked.textContent || "";
-        gcEvent(ev, trunc(title, 120));
-        return;
-      }
-
-      var a = node.closest("a[href]");
-      if (!a) return;
-      var href = a.getAttribute("href") || "";
-      var text = a.textContent || href;
-
-      // 2) Contact links without an explicit event.
-      if (/^mailto:/i.test(href)) { gcEvent("contact-email", trunc(text, 120)); return; }
-      if (/^tel:/i.test(href)) { gcEvent("contact-phone", trunc(text, 120)); return; }
-      if (/(^|\.)wa\.me\//i.test(href) || /api\.whatsapp\.com/i.test(href) || /^whatsapp:/i.test(href)) {
-        gcEvent("contact-whatsapp", trunc(text, 120)); return;
-      }
-      if (/(^|\.)t\.me\//i.test(href) || /^(telegram|tg):/i.test(href)) {
-        gcEvent("contact-telegram", trunc(text, 120)); return;
-      }
-
-      // 3) Any other external link.
-      if (/^https?:/i.test(href)) {
-        var u;
-        try { u = new URL(href, location.href); } catch (err) { return; }
-        var host = (u.hostname || "").toLowerCase();
-        if (host && host !== location.hostname.toLowerCase() && host !== "7sn-17.github.io") {
-          gcEvent("outbound-" + host.replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""), trunc(text, 120));
-        }
-      }
-    } catch (err) { /* never throw */ }
-  }, false);
-
-  /* ---------------------------- theme toggle -------------------------- */
+  /* ---------------------------- theme toggle --------------------------- */
   var themeBtn = document.getElementById("theme-toggle");
   if (themeBtn) {
     themeBtn.addEventListener("click", function () {
       // Read the theme after site.js has written it.
       window.setTimeout(function () {
-        var dark = document.documentElement.getAttribute("data-theme") === "dark";
-        gcEvent("theme-toggle", trunc((dark ? L("ليلي", "dark") : L("نهاري", "light")) + " \u00b7 " + (lang() === "ar" ? "AR" : "EN"), 80));
+        var theme = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+        ev("theme-toggle", { theme: theme, lang: LANG });
       }, 0);
     });
   }
 
-  /* -------------------------------- FAQ ------------------------------- */
-  var details = document.querySelectorAll("details");
-  Array.prototype.forEach.call(details, function (d) {
-    // The legal pages' table of contents is a <details> too, but it is not an FAQ.
-    if (d.className && d.className.indexOf("toc") !== -1) return;
+  /* -------------------------------- FAQ -------------------------------- */
+  // The legal pages' table of contents is a <details> too, but it is not an FAQ.
+  var faqs = document.querySelectorAll("details:not(.toc)");
+  Array.prototype.forEach.call(faqs, function (d, i) {
     d.addEventListener("toggle", function () {
-      if (!d.open) return;
-      var s = d.querySelector("summary");
-      gcEvent("faq-open", trunc((s ? s.textContent : "") + " \u00b7 " + (lang() === "ar" ? "AR" : "EN"), 120));
+      if (d.open) ev("faq-open", { lang: LANG, index: i });
     }, true);
   });
 
-  /* ---------------------------- scroll depth -------------------------- */
-  var marks = { 50: false, 90: false };
-  var ticking = false;
+  /* ---------------------------- scroll depth --------------------------- */
   var raf = window.requestAnimationFrame
     ? function (f) { window.requestAnimationFrame(f); }
     : function (f) { window.setTimeout(f, 0); };
+  var marks = { 50: false, 90: false };
+  var ticking = false;
 
   function checkScroll() {
     try {
@@ -143,7 +88,7 @@
       [50, 90].forEach(function (m) {
         if (!marks[m] && pct >= m) {
           marks[m] = true;
-          gcEvent("scroll-" + m, here());
+          ev("scroll-" + m, { lang: LANG });
         }
       });
     } catch (e) { /* never throw */ }
@@ -157,8 +102,69 @@
   window.setTimeout(checkScroll, 0);
   window.addEventListener("load", checkScroll);
 
-  /* -------------------------------- 404 ------------------------------- */
-  // The pageview for a missing URL is recorded by count.js; this event gives a
+  /* ---------------------------- engaged time --------------------------- */
+  // 30s and 120s of *visible* time, once each (visibilitychange-aware).
+  var engaged = { 30: false, 120: false };
+  var visibleMs = 0;
+  var since = document.visibilityState === "visible" ? Date.now() : 0;
+
+  function visibleTotal() {
+    return visibleMs + (since ? Date.now() - since : 0);
+  }
+  function checkEngaged() {
+    try {
+      var ms = visibleTotal();
+      [30, 120].forEach(function (s) {
+        if (!engaged[s] && ms >= s * 1000) {
+          engaged[s] = true;
+          ev("engaged-" + s + "s", { lang: LANG });
+        }
+      });
+      return engaged[30] && engaged[120];
+    } catch (e) { return false; }
+  }
+
+  document.addEventListener("visibilitychange", function () {
+    try {
+      if (document.visibilityState === "visible") {
+        since = Date.now();
+      } else if (since) {
+        visibleMs += Date.now() - since;
+        since = 0;
+      }
+      checkEngaged();
+    } catch (e) { /* never throw */ }
+  });
+  var timer = window.setInterval(function () {
+    if (checkEngaged()) window.clearInterval(timer);
+  }, 5000);
+  window.setTimeout(checkEngaged, 0);
+
+  /* -------------------------------- 404 -------------------------------- */
+  // The pageview for a missing URL is recorded automatically; this event gives a
   // dedicated, human-readable list of broken/mistyped links.
-  if (document.querySelector(".error-page")) gcEvent("page-404", here());
+  if (document.querySelector(".error-page")) ev("page-404", { path: location.pathname, lang: LANG });
+
+  /* ----------------------------- outbound ------------------------------ */
+  // Umami's script tracks pageviews and [data-umami-event] clicks only — it does
+  // NOT auto-track outbound links (verified against the shipped script). So add
+  // ONE delegated listener for external http(s) links that carry no explicit
+  // event. No preventDefault: navigation always proceeds.
+  document.addEventListener("click", function (e) {
+    try {
+      var node = e.target;
+      if (!node || !node.closest) return;
+      if (node.closest("[data-umami-event]")) return; // Umami already handles this click
+      var a = node.closest("a[href]");
+      if (!a) return;
+      var href = a.getAttribute("href") || "";
+      if (!/^https?:/i.test(href)) return;
+      var u;
+      try { u = new URL(href, location.href); } catch (err) { return; }
+      var host = (u.hostname || "").toLowerCase();
+      if (host && host !== location.hostname.toLowerCase() && host !== "7sn-17.github.io") {
+        ev("outbound", { host: host, lang: LANG });
+      }
+    } catch (err) { /* never throw */ }
+  }, false);
 })();

@@ -31,7 +31,7 @@ published with **GitHub Pages** straight from this repository (no build step).
 ├── assets/
 │   ├── css/site.css      # the design system (tokens from the app)
 │   ├── js/site.js        # theme + language toggles, live stats, store links
-│   ├── js/analytics.js   # GoatCounter events (cookieless, no-throw)
+│   ├── js/analytics.js   # Umami Cloud events (cookieless, no-throw)
 │   └── img/              # coloured icon set (96–512), favicon, og-image.jpg (1200×630)
 │       └── stores/       # official APKPure & Uptodown logos (self-hosted)
 └── tool/
@@ -109,66 +109,88 @@ keyboard-focusable link (`target="_blank" rel="noopener noreferrer"`), removes
 `aria-disabled`, hides the «قريبًا» pill and enables the hover/focus styles.
 An empty URL keeps the disabled card exactly as designed.
 
-## Analytics (GoatCounter)
+## Analytics (Umami Cloud)
 
-The website uses **[GoatCounter](https://www.goatcounter.com/)** — cookie-less,
-privacy-friendly analytics. Account **`7sn-17`**, dashboard
-**https://7sn-17.goatcounter.com**.
+The website uses **[Umami Cloud](https://umami.is/)** — cookie-less,
+privacy-friendly analytics. Dashboard **https://cloud.umami.is** → website
+**"Khatwa — خطوة"**, website id **`656e3f40-df70-45b8-b2e8-3d13e5a94e90`**.
 
-- The tracking snippet lives **once, right before `</body>` on every page**, and
-  comes *before* `assets/js/analytics.js` so `window.goatcounter` is available.
-  No page uses GoatCounter's built-in `data-goatcounter-click`; every custom
-  event goes through our own delegated `data-gc-event` mechanism, so a single
-  click is never counted twice.
-- Pageviews are recorded automatically by `count.js`; `analytics.js` adds
-  **events only**, always as `{ path, title, event: true }`.
-- It is **progressive enhancement**: if `gc.zgo.at` is blocked or the network is
-  down, every call is a silent no-op — no console errors, and the page behaves
-  identically with JavaScript disabled.
+- The tracker lives **once, right before `</body>` on every page**, ahead of
+  `assets/js/analytics.js`:
+  `<script defer src="https://cloud.umami.is/script.js" data-website-id="656e3f40-df70-45b8-b2e8-3d13e5a94e90"></script>`.
+  Pageviews, referrers, UTM, devices, countries, sessions and bounce/visit
+  metrics are **automatic**.
+- **Static clicks** use `data-umami-event="name"` with short properties
+  (`data-umami-event-lang`, `data-umami-event-placement`); **dynamic events**
+  use `umami.track(name, props)` in `analytics.js`.
+- **One click is never counted twice**: Umami tracks `[data-umami-event]`
+  itself, `analytics.js` never re-tracks those, and its outbound listener skips
+  them.
+- It is **progressive enhancement**: if `cloud.umami.is` is blocked, every call
+  is a silent no-op (a ≤ 5 s queue flushes once `umami` appears) — no console
+  errors, and the page is identical with JavaScript disabled.
+
+### Free plan
+
+100k events/month · 1 website · 6 months retention. Keep properties to short
+names/values, and favour few, meaningful events over high-frequency ones.
 
 ### Event taxonomy
 
-| Event | Fires on | Title |
+| Event | Where | Properties |
 | --- | --- | --- |
-| `download-64bit` | every 64-bit APK link (hero + drawer) | AR «تحميل التطبيق (64-بت)» / EN "Download app (64-bit)" |
-| `download-32bit` | every 32-bit APK link (hero + drawer) | AR «تحميل للأجهزة القديمة (32-بت)» / EN "Download for older devices (32-bit)" |
-| `store-apkpure`, `store-uptodown` | the store cards **once they are live** | store name |
-| `lang-switch-ar-en`, `lang-switch-en-ar` | the header language control | localized |
-| `theme-toggle` | the day/night switch | theme (light/dark) + AR/EN |
-| `nav-features`, `nav-how`, `nav-privacy`, `nav-terms` | header + drawer nav | localized |
-| `footer-privacy`, `footer-terms` | footer legal links | localized |
-| `github-source` | footer "source code" link | localized |
-| `contact-email`, `contact-whatsapp`, `contact-telegram` | mailto / wa.me / t.me links | localized |
-| `outbound-<host-with-dashes>` | any other external link | anchor text (≤ 120 chars) |
-| `faq-open` | opening an FAQ `<details>` (the legal TOC is excluded) | question summary (≤ 80 chars) |
-| `scroll-50`, `scroll-90` | reaching 50% / 90% of the page, once each | page path + AR/EN |
-| `page-404` | the 404 page | the missing path + AR/EN |
+| `download-64bit` | every `Khatwa.apk` link | `lang`, `placement` (hero \| drawer) |
+| `download-32bit` | every `Khatwa-armeabi-v7a.apk` link | `lang`, `placement` (hero \| drawer) |
+| `store-apkpure`, `store-uptodown` | the store cards **once live** | `lang` |
+| `lang-switch-ar-en`, `lang-switch-en-ar` | the header language control | `lang` |
+| `nav-features`, `nav-how`, `nav-privacy`, `nav-terms` | header + drawer nav | `lang` |
+| `footer-privacy`, `footer-terms`, `github-source` | footer links | `lang` |
+| `contact-email`, `contact-whatsapp`, `contact-telegram` | mailto / wa.me / t.me links | `lang` |
+| `theme-toggle` | the day/night switch | `theme` (light \| dark), `lang` |
+| `faq-open` | opening an FAQ `<details>` (the legal TOC is excluded) | `lang`, `index` |
+| `scroll-50`, `scroll-90` | once each per page load | `lang` |
+| `engaged-30s`, `engaged-120s` | 30 s / 120 s of visible time, once each | `lang` |
+| `page-404` | the 404 page | `path`, `lang` |
+| `outbound` | any untagged external http(s) link | `host`, `lang` |
 
-An explicit `data-gc-event` always wins, so an outbound click can never also be
-counted as a download. Event names are lowercase ASCII with hyphens.
+`placement` is emitted for the **direct APK links** only; the footer
+"download the app" link opens the GitHub releases page, so it is reported as
+`outbound`.
+
+### Goals, funnels and segments (dashboard setup)
+
+- **Goals** (a conversion per event): `download-64bit`, `download-32bit`,
+  `contact-whatsapp`, `contact-email`.
+- **Funnels**: (1) `/` → `download-64bit`; (2) `/` →
+  `store-apkpure`/`store-uptodown` (once activated); (3) `/` →
+  `github-source`.
+- **Segments**: `lang = ar` vs `lang = en`; `placement = hero` vs
+  `drawer`; `theme = light` vs `dark`.
+- **Reports to watch**: Pages, Referrers, UTM, Countries, Devices, Events, Event
+  Properties, Funnels, Retention.
 
 ### Store cards (coming soon)
 
-The APKPure and Uptodown cards are **disabled** today and deliberately carry no
-`data-gc-event`, so nothing fires. When a real store URL is set (see *Store
+The APKPure and Uptodown cards are **disabled** today and carry no
+`data-umami-event`, so nothing fires. When a real store URL is set (see *Store
 badges* → the `STORES` object in `site.js`), the activation code must **also**
-add `data-gc-event="store-apkpure"` (or `store-uptodown`) and a localized
-`data-gc-title` to that card's link.
+add `data-umami-event="store-apkpure"` (or `store-uptodown`) and
+`data-umami-event-lang="ar|en"` to that card's link.
 
 ### Ignoring your own visits
 
-GoatCounter counts every request. To keep your own traffic out, open the
-dashboard → **Settings** and either *ignore your IP*, or use a browser profile
-that blocks `gc.zgo.at`. The dashboard's **Settings → Ignoring** page lists the
-exact options (IP, path, and "Ignore all requests from this browser" cookie).
+Umami Cloud counts every visit. To keep your own traffic out, use the dashboard
+**Settings → Exclude / filters**, or browse in a profile that blocks
+`cloud.umami.is`.
 
 ### Privacy
 
-GoatCounter sets no cookies and stores no IP addresses or personal data — only
+Umami sets no cookies and stores no IP addresses or personal data — only
 aggregate counts (page, referrer, browser/OS, country). This is described in the
-privacy policy (§12 *Website analytics* / «تحليلات الموقع») and applies to the
-**website only**, not the Android app.
+privacy policy (§12 *Website analytics (Umami)* / «تحليلات الموقع (Umami)») and
+applies to the **website only**, not the Android app.
 
+## App
 ## App
 
 - Package id: `com.hasan.khatwa`
