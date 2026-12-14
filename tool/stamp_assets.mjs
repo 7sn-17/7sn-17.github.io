@@ -17,6 +17,7 @@ const hash = (rel) =>
 const cssV = hash("assets/css/site.css");
 const jsV = hash("assets/js/site.js");
 const anV = hash("assets/js/analytics.js");
+const clV = hash("assets/js/clarity-tags.js");
 
 const PAGES = [
   "index.html",
@@ -33,6 +34,7 @@ const PAGES = [
 const cssRe = /((?:\.\.\/|\/)?)assets\/css\/site\.css(?:\?v=[0-9a-f]+)?/g;
 const jsRe = /((?:\.\.\/|\/)?)assets\/js\/site\.js(?:\?v=[0-9a-f]+)?/g;
 const anRe = /((?:\.\.\/|\/)?)assets\/js\/analytics\.js(?:\?v=[0-9a-f]+)?/g;
+const clRe = /((?:\.\.\/|\/)?)assets\/js\/clarity-tags\.js(?:\?v=[0-9a-f]+)?/g;
 
 let changed = 0;
 for (const rel of PAGES) {
@@ -41,11 +43,12 @@ for (const rel of PAGES) {
   const after = before
     .replace(cssRe, (_, pre) => `${pre}assets/css/site.css?v=${cssV}`)
     .replace(jsRe, (_, pre) => `${pre}assets/js/site.js?v=${jsV}`)
-    .replace(anRe, (_, pre) => `${pre}assets/js/analytics.js?v=${anV}`);
+    .replace(anRe, (_, pre) => `${pre}assets/js/analytics.js?v=${anV}`)
+    .replace(clRe, (_, pre) => `${pre}assets/js/clarity-tags.js?v=${clV}`);
   if (after !== before) {
     fs.writeFileSync(p, after);
     changed++;
   }
 }
 
-console.log(`css ?v=${cssV}  js ?v=${jsV}  analytics ?v=${anV}  (${changed} page(s) updated)`);
+console.log(`css ?v=${cssV}  js ?v=${jsV}  analytics ?v=${anV}  clarity ?v=${clV}  (${changed} page(s) updated)`);

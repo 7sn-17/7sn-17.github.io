@@ -401,7 +401,14 @@ entries; correct absolute URLs, no trailing-slash surprises.
 - **Legal**: privacy §12 is «تحليلات الموقع (Umami)» / "Website analytics
   (Umami)". Effective date stays 14 December 2026; the last-updated line reads
   15 December 2026.
+- **Microsoft Clarity** (project `zt5mhdv3zp`) is additive: the exact snippet
+  sits once **inside `<head>`** on all seven pages, and
+  `assets/js/clarity-tags.js` (deferred) sets `lang`/`theme`/`page_type` tags and
+  mirrors the meaningful conversions (`download-64bit`/`download-32bit`,
+  `lang-switch-*`, `theme-toggle`, `contact-*`, `github-source`, `page-404`) —
+  once per click, never duplicating Clarity's own click capture. Umami is
+  untouched.
 - **No CSP / referrer meta exist**, so nothing was added there. If a CSP is ever
-  introduced, allow `script-src https://cloud.umami.is` and
-  `connect-src https://gateway.umami.is` (the tracker's real endpoint is
-  `https://gateway.umami.is/api/send`).
+  introduced, allow `script-src https://cloud.umami.is https://www.clarity.ms`
+  and `connect-src https://gateway.umami.is https://*.clarity.ms https://c.bing.com`
+  (the Umami endpoint is `https://gateway.umami.is/api/send`).

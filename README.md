@@ -32,6 +32,7 @@ published with **GitHub Pages** straight from this repository (no build step).
 │   ├── css/site.css      # the design system (tokens from the app)
 │   ├── js/site.js        # theme + language toggles, live stats, store links
 │   ├── js/analytics.js   # Umami Cloud events (cookieless, no-throw)
+│   ├── js/clarity-tags.js # Microsoft Clarity tags + mirrored events (safe)
 │   └── img/              # coloured icon set (96–512), favicon, og-image.jpg (1200×630)
 │       └── stores/       # official APKPure & Uptodown logos (self-hosted)
 └── tool/
@@ -109,10 +110,13 @@ keyboard-focusable link (`target="_blank" rel="noopener noreferrer"`), removes
 `aria-disabled`, hides the «قريبًا» pill and enables the hover/focus styles.
 An empty URL keeps the disabled card exactly as designed.
 
-## Analytics (Umami Cloud)
+## Analytics (Umami Cloud + Microsoft Clarity)
 
-The website uses **[Umami Cloud](https://umami.is/)** — cookie-less,
-privacy-friendly analytics. Dashboard **https://cloud.umami.is** → website
+The website uses two privacy-conscious tools: **[Umami Cloud](https://umami.is/)**
+for cookie-less, aggregate traffic analytics, and **Microsoft Clarity** for
+heatmaps and session recordings.
+
+**Umami Cloud** — dashboard **https://cloud.umami.is** → website
 **"Khatwa — خطوة"**, website id **`656e3f40-df70-45b8-b2e8-3d13e5a94e90`**.
 
 - The tracker lives **once, right before `</body>` on every page**, ahead of
@@ -129,6 +133,31 @@ privacy-friendly analytics. Dashboard **https://cloud.umami.is** → website
 - It is **progressive enhancement**: if `cloud.umami.is` is blocked, every call
   is a silent no-op (a ≤ 5 s queue flushes once `umami` appears) — no console
   errors, and the page is identical with JavaScript disabled.
+
+### Microsoft Clarity (heatmaps + session recordings)
+
+- **Project:** `zt5mhdv3zp` · dashboard **https://clarity.microsoft.com** →
+  project **"Khatwa — خطوة"**.
+- **Snippet:** the exact tag, once, **inside `<head>` before `</head>`** on all
+  seven pages. It is `async`, so it never blocks rendering.
+- **Cookies: ON.** Clarity uses cookies and may record aggregate interaction
+  data and session recordings. The audience is Arabic and no EU consent modal is
+  required at present; there is **no consent banner**.
+- **Additive, never conflicting:** Clarity is independent of Umami — the Umami
+  script, the `data-umami-event` attributes and `analytics.js` are untouched.
+- **Enrichment** lives in `assets/js/clarity-tags.js` (deferred, no-throw). It
+  sets three tags — `lang`, `theme`, `page_type` (`landing` / `privacy` /
+  `terms` / `404`) — and mirrors only the meaningful conversions with
+  `clarity("event", …)`: `download-64bit`, `download-32bit`,
+  `lang-switch-ar-en`/`lang-switch-en-ar`, `theme-toggle`, `contact-email`,
+  `contact-whatsapp`, `contact-telegram`, `github-source`, `page-404`. Clarity
+  already auto-captures raw clicks for heatmaps, so navigation / scroll / FAQ are
+  deliberately **not** mirrored, and each mirrored event fires **once per click**
+  (one delegated listener; the theme button is handled once). If Clarity is
+  blocked, every call is a silent no-op with zero console errors.
+- **Privacy:** Clarity may use cookies and collect aggregate / session data; it
+  is never used for advertising and no data is sold. Disclosed in the privacy
+  policy §12 alongside Umami.
 
 ### Free plan
 
@@ -186,11 +215,12 @@ Umami Cloud counts every visit. To keep your own traffic out, use the dashboard
 ### Privacy
 
 Umami sets no cookies and stores no IP addresses or personal data — only
-aggregate counts (page, referrer, browser/OS, country). This is described in the
-privacy policy (§12 *Website analytics (Umami)* / «تحليلات الموقع (Umami)») and
-applies to the **website only**, not the Android app.
+aggregate counts (page, referrer, browser/OS, country). Microsoft Clarity uses
+cookies and may collect aggregate interaction data and session recordings.
+Neither is used for advertising and no data is sold. This is described in the
+privacy policy §12 (*Website analytics (Umami and Clarity)* / «تحليلات الموقع
+(Umami وClarity)») and applies to the **website only**, not the Android app.
 
-## App
 ## App
 
 - Package id: `com.hasan.khatwa`
