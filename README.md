@@ -34,9 +34,11 @@ published with **GitHub Pages** straight from this repository (no build step).
 │   ├── js/analytics.js   # Umami Cloud events (cookieless, no-throw)
 │   ├── js/clarity-tags.js # Microsoft Clarity tags + mirrored events (safe)
 │   └── img/              # coloured icon set (96–512), favicon, og-image.jpg (1200×630)
-│       └── stores/       # official APKPure & Uptodown logos (self-hosted)
+│       ├── stores/       # official APKPure & Uptodown logos (self-hosted)
+│       └── showcase/     # App-tour gallery: 7 cards + wide banner (WebP + JPG)
 └── tool/
     ├── make_assets.mjs   # regenerates the icons/favicon (not the OG image)
+    ├── optimize_showcase.mjs # resizes the App-tour art (WebP + JPG, dev-only deps)
     ├── stamp_assets.mjs  # content-hashes the CSS/JS links (cache-busting)
     └── check_site.mjs    # link / structure / accessibility sanity check
 ```
@@ -59,17 +61,87 @@ published with **GitHub Pages** straight from this repository (no build step).
   Focus trap, Escape to close and body scroll lock are handled in `site.js`.
 - A «قريبًا على» / "Coming soon to" strip under the hero announcing the
   **APKPure** and **Uptodown** builds (see *Store badges* below).
+- An interactive **App tour** — a wide brand banner plus a carousel of seven real
+  app screens, with arrows, dots, a caption lightbox and a gentle auto-advance
+  (see *App tour (showcase gallery)* below).
 - Scroll-reveal animations that respect `prefers-reduced-motion` and are
   **visible without JavaScript** (the hidden state is gated on a `.js` class).
 - Zero tap-highlight on mobile (`-webkit-tap-highlight-color: transparent` +
   `touch-action: manipulation`).
+
+## App tour (showcase gallery)
+
+Below the hero and the «قريبًا على» strip the landing page carries a generated
+**App tour**: a wide brand banner and a **carousel of seven app screens**,
+presented as the finished marketing cards they are — each already carries its own
+background, heading and phone mock-up, so each is framed **once** (never nested
+inside a second phone bezel).
+
+| # | File (`assets/img/showcase/`) | Screen | Baked heading (Arabic) |
+| --- | --- | --- | --- |
+| 1 | `showcase-01` | Today / wird | وردك اليومي.. مو لحالك بعد اليوم |
+| 2 | `showcase-02` | Groups | اقرأ مع رفقاتك وكملوا سوا |
+| 3 | `showcase-03` | Create group | أنشئ مجموعتك بخطوات بسيطة |
+| 4 | `showcase-04` | Group look | مجموعتك على ذوقك |
+| 5 | `showcase-05` | Mushaf tab | تابع من حيث وقفت |
+| 6 | `showcase-06` | Mushaf reader | المصحف كامل بين إيديك |
+| 7 | `showcase-07` | Ranking | منافسة حلوة بتشجّعك تكمّل |
+| — | `showcase-wide` | Wide brand banner | خطوة صغيرة… تبني عادة عظيمة |
+
+Every image ships as **WebP (primary) + JPEG (fallback)** through one `<picture>`,
+with `loading="lazy" decoding="async"` and explicit `width`/`height`, so the
+gallery adds **no layout shift**. The seven cards are `810×1440` (downscaled from
+1080×1920 — never upscaled) and the banner is `1600×900`. WebP is **48–97 KB** per
+image and the JPEG fallback **102–180 KB**; the whole folder is ~1.5 MB.
+
+### How it behaves
+
+- **Mobile** is a native **scroll-snap** row (the platform's own gesture); from
+  **620 px** up the **arrows and dots** drive it. A **gentle auto-advance** runs
+  only while the gallery is on screen in a visible tab, **pauses** on hover and on
+  keyboard focus, and **stops for good** the moment the visitor scrolls, taps a
+  dot/arrow or otherwise takes over; it is **disabled** under
+  `prefers-reduced-motion`.
+- **Without JavaScript** the row is still a swipeable row and every card is an
+  ordinary `<a>` to the full-size artwork — the arrows and dots are simply not
+  shown (they are gated on the `.js` class).
+- **Lightbox:** opening a card opens an accessible modal — close on Esc, backdrop
+  or the button; `←`/`→` (direction-aware) and prev/next buttons; **swipe** on
+  touch; a `n / 7` counter and a caption taken from the card's own `alt`. It traps
+  focus, returns focus to the card on close and locks the page scroll.
+- **Accessibility:** every image carries a real Arabic/English `alt`, every
+  control is a labelled native `<button>`, focus rings stay visible, and the
+  lightbox is a labelled `role="dialog" aria-modal="true"`.
+- **Analytics:** opening a card fires Umami **`tour-open`** with a `shot`
+  property (`1`–`7`). Additive only — Umami, Clarity and `analytics.js` are
+  untouched.
+
+### Replacing or adding art
+
+The images are **generated once and committed**; the site itself has no build
+step.
+
+```bash
+npm i --no-save jpeg-js @jsquash/webp wasm-feature-detect   # dev-only, not in CI
+node tool/optimize_showcase.mjs [srcDir] [outDir]           # Lanczos3 → WebP + JPG
+node tool/stamp_assets.mjs                                  # re-hash the CSS/JS links
+```
+
+`tool/optimize_showcase.mjs` only **scales** the source cards (no crop, no
+redraw), writing `showcase-01…07.{webp,jpg}` and `showcase-wide.{webp,jpg}`. To
+add or reorder a card, edit the `JOBS` table at the top of that file, re-run it,
+then add/update the matching `<li class="tour-item">` in `index.html` **and**
+`en/index.html` — each needs its own `alt` text, and the **dots count must match
+the cards** (one `data-tour-dot` per card; the lightbox counter follows the DOM
+order).
 
 ## Store badges (coming soon)
 
 The landing page carries a small «قريبًا على» / **"Coming soon to"** strip under
 the hero announcing that Khatwa is **coming soon to APKPure and Uptodown**. Until
 the store listings exist, each card is deliberately **disabled**: it is not a
-link, it cannot be focused, it carries `aria-disabled="true"` and a gold
+link, it is not focusable, it carries `data-disabled="true"` (the CSS hook — not
+`aria-disabled`, which ARIA 1.2 deprecates on a plain `<article>`) and a gold
 «قريبًا» / "Soon" pill — so the page never shows a broken or dead store link.
 
 ### Official store logos (self-hosted)
@@ -107,7 +179,7 @@ Alternatively set `data-store-url="https://…"` on the matching
 `<article class="store-card">` in `index.html` and `en/index.html` (either place
 works). The moment a URL is non-empty, `site.js` turns that card into a real,
 keyboard-focusable link (`target="_blank" rel="noopener noreferrer"`), removes
-`aria-disabled`, hides the «قريبًا» pill and enables the hover/focus styles.
+`data-disabled`, hides the «قريبًا» pill and enables the hover/focus styles.
 An empty URL keeps the disabled card exactly as designed.
 
 ## Analytics (Umami Cloud + Microsoft Clarity)
@@ -176,6 +248,7 @@ names/values, and favour few, meaningful events over high-frequency ones.
 | `footer-privacy`, `footer-terms`, `github-source` | footer links | `lang` |
 | `contact-email`, `contact-whatsapp`, `contact-telegram` | mailto / wa.me / t.me links | `lang` |
 | `theme-toggle` | the day/night switch | `theme` (light \| dark), `lang` |
+| `tour-open` | opening an App-tour card in the lightbox | `shot` (1–7) |
 | `faq-open` | opening an FAQ `<details>` (the legal TOC is excluded) | `lang`, `index` |
 | `scroll-50`, `scroll-90` | once each per page load | `lang` |
 | `engaged-30s`, `engaged-120s` | 30 s / 120 s of visible time, once each | `lang` |

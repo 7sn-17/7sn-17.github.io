@@ -1022,19 +1022,21 @@ section {
     box-shadow var(--dur) var(--ease);
 }
 
-/* Inviting, but plainly not yet active. */
-.store-card[aria-disabled="true"] {
+/* Inviting, but plainly not yet active. (A data hook, not aria-disabled: that
+   attribute is deprecated on a plain <article> and the «قريبًا» label already
+   states the state.) */
+.store-card[data-disabled] {
   cursor: default;
 }
 
-.store-card[aria-disabled="true"]:hover {
+.store-card[data-disabled]:hover {
   transform: none;
   border-color: var(--line);
   box-shadow: var(--shadow-sm);
 }
 
 /* Once a store URL is set the card lifts and outlines like every other link. */
-.store-card:not([aria-disabled]):hover {
+.store-card:not([data-disabled]):hover {
   transform: translateY(-3px);
   border-color: color-mix(in srgb, var(--pri) 40%, var(--line));
   box-shadow: var(--shadow);
@@ -1584,6 +1586,335 @@ tbody td:first-child {
   gap: 12px;
   justify-content: center;
   margin-top: 28px;
+}
+
+/* --------------------------- app tour (showcase) ------------------------- */
+/* The marketing cards are shown as framed pictures — never nested inside
+   another phone bezel. Mobile is a native scroll-snap row; from 620px the
+   arrows and dots drive it. The markup is still a swipeable row with no JS at
+   all, and each card is a plain link to the full-size artwork. */
+.tour-banner {
+  margin-bottom: 34px;
+}
+
+.tour-banner img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--r-panel);
+  border: 1px solid color-mix(in srgb, var(--gold) 30%, var(--line));
+  box-shadow: var(--shadow);
+}
+
+/* <picture> is inline by default; a block box keeps the rounded frame tight to
+   the artwork on every engine. */
+.tour-banner picture,
+.tour-card picture,
+.lightbox-figure picture {
+  display: block;
+}
+
+.tour-gallery {
+  position: relative;
+}
+
+.tour-track {
+  display: flex;
+  gap: 16px;
+  margin: 0;
+  padding: 4px 2px 18px;
+  list-style: none;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 2px;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--muted) 45%, transparent) transparent;
+  -webkit-overflow-scrolling: touch;
+}
+
+.tour-item {
+  flex: 0 0 76%;
+  scroll-snap-align: start;
+}
+
+.tour-card {
+  display: block;
+  border-radius: var(--r-card);
+  overflow: hidden;
+  background: var(--card2);
+  box-shadow: var(--shadow-sm);
+  outline: 1px solid color-mix(in srgb, var(--gold) 32%, transparent);
+  outline-offset: -1px;
+  transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+
+.tour-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.tour-card:focus-visible {
+  outline: 2px solid var(--pri);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .tour-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow), 0 0 0 3px color-mix(in srgb, var(--gold) 20%, transparent);
+  }
+}
+
+.tour-controls {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 6px;
+}
+
+.tour-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+
+.tour-arrow svg {
+  width: 20px;
+  height: 20px;
+}
+
+.tour-arrow:hover:not(:disabled) {
+  color: var(--pri);
+  border-color: color-mix(in srgb, var(--pri) 45%, var(--line));
+}
+
+.tour-arrow:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+
+.tour-arrow:focus-visible,
+.tour-dot:focus-visible {
+  outline: 2px solid var(--pri);
+  outline-offset: 2px;
+}
+
+.tour-dots {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.tour-dot {
+  width: 9px;
+  height: 9px;
+  padding: 8px;
+  border: 0;
+  box-sizing: content-box;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--muted) 42%, transparent);
+  background-clip: content-box;
+  cursor: pointer;
+  transition: width var(--dur) var(--ease), background var(--dur) var(--ease);
+}
+
+.tour-dot[aria-current="true"] {
+  width: 26px;
+  background: var(--gold);
+}
+
+/* The chevrons mirror with the reading direction. */
+[dir="rtl"] .tour-arrow svg,
+[dir="rtl"] .lightbox-arrow svg {
+  transform: scaleX(-1);
+}
+
+@media (min-width: 620px) {
+  .tour-item {
+    flex-basis: 44%;
+  }
+
+  .js .tour-controls {
+    display: flex;
+  }
+}
+
+@media (min-width: 961px) {
+  .tour-item {
+    flex-basis: 31.5%;
+  }
+}
+
+/* -------------------------------- lightbox ------------------------------- */
+/* A dimmed modal over the page. Its text is always light because it always
+   sits on the dark scrim, whichever theme the site is in. */
+body.lb-open {
+  overflow: hidden;
+}
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  overscroll-behavior: contain;
+}
+
+.lightbox[hidden] {
+  display: none;
+}
+
+.lightbox-scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(4, 15, 12, 0.78);
+  cursor: zoom-out;
+}
+
+.lightbox-panel {
+  position: relative;
+  z-index: 1;
+  max-width: min(560px, 100%);
+}
+
+.lightbox-figure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.lightbox-img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 76vh;
+  border-radius: var(--r-card);
+  border: 1px solid color-mix(in srgb, var(--gold) 34%, transparent);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+  background: var(--card2);
+  animation: lbIn 180ms var(--ease) both;
+}
+
+.lightbox-caption {
+  max-width: 44ch;
+  text-align: center;
+}
+
+.lightbox-sub {
+  color: #dbe8e4;
+  font-size: 0.95rem;
+}
+
+.lightbox-count {
+  margin-top: 4px;
+  color: #a9c6be;
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+}
+
+.lightbox-close,
+.lightbox-arrow {
+  position: absolute;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  background: rgba(9, 26, 22, 0.6);
+  color: #f2f7f5;
+  cursor: pointer;
+  transition: background var(--dur) var(--ease);
+}
+
+.lightbox-close:hover,
+.lightbox-arrow:hover {
+  background: rgba(9, 26, 22, 0.85);
+}
+
+.lightbox-close:focus-visible,
+.lightbox-arrow:focus-visible {
+  outline: 2px solid #f2f7f5;
+  outline-offset: 2px;
+}
+
+.lightbox-close {
+  top: max(12px, env(safe-area-inset-top));
+  inset-inline-end: 12px;
+  width: 44px;
+  height: 44px;
+}
+
+.lightbox-arrow {
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+}
+
+.lightbox-arrow-prev {
+  inset-inline-start: 10px;
+}
+
+.lightbox-arrow-next {
+  inset-inline-end: 10px;
+}
+
+.lightbox-arrow svg,
+.lightbox-close svg {
+  width: 20px;
+  height: 20px;
+}
+
+@keyframes lbIn {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 620px) {
+  .lightbox-img {
+    max-height: 70vh;
+  }
+
+  .lightbox-arrow {
+    width: 38px;
+    height: 38px;
+  }
+}
+
+/* On a narrow screen the side arrows would sit on the artwork; move them to
+   the bottom corners instead, clear of the picture. */
+@media (max-width: 560px) {
+  .lightbox-arrow {
+    top: auto;
+    bottom: max(14px, env(safe-area-inset-bottom));
+    transform: none;
+  }
 }
 
 /* ------------------------------- responsive ------------------------------ */

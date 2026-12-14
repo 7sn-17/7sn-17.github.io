@@ -136,8 +136,7 @@
     link.hidden = false;
     var soon = card.querySelector(".store-soon");
     if (soon) soon.hidden = true;
-    card.removeAttribute("aria-disabled");
-    card.removeAttribute("tabindex");
+    card.removeAttribute("data-disabled");
   });
 
   /* ----------------------------- scroll reveal -------------------------- */
@@ -263,6 +262,257 @@
       });
   }
   if (document.querySelector("[data-stat]")) loadStats();
+
+  /* --------------------------- app tour (showcase) ---------------------- */
+  // Every card is a plain link to the full-size artwork, so the gallery works
+  // with no JS at all: a swipeable row that opens the picture. With JS the
+  // arrows and dots drive the row and the cards open an accessible lightbox.
+  var tour = document.querySelector("[data-tour]");
+  if (tour) {
+    var track = tour.querySelector("[data-tour-track]");
+    var cards = Array.prototype.slice.call(tour.querySelectorAll("[data-tour-open]"));
+    var dots = Array.prototype.slice.call(tour.querySelectorAll("[data-tour-dot]"));
+    var prevBtn = tour.querySelector("[data-tour-prev]");
+    var nextBtn = tour.querySelector("[data-tour-next]");
+    var box = document.querySelector("[data-lightbox]");
+    var lbImg = box ? box.querySelector("[data-lb-img]") : null;
+    var lbSub = box ? box.querySelector("[data-lb-sub]") : null;
+    var lbCount = box ? box.querySelector("[data-lb-count]") : null;
+    var lbClose = box ? box.querySelector(".lightbox-close") : null;
+
+    var current = 0;
+    var lbIndex = 0;
+    var lbOpen = false;
+    var lbTrigger = null;
+    var userDriven = false;   // auto-advance stops for good once the visitor takes over
+    var hovering = false;
+    var focusInside = false;
+    var tourVisible = true;
+    var autoTimer = null;
+
+    // The lightbox reuses each card's own alt text as the caption, so the two
+    // languages can never drift apart.
+    var shots = cards.map(function (card) {
+      var img = card.querySelector("img");
+      var webp = card.querySelector('source[type="image/webp"]');
+      return {
+        src: img ? img.getAttribute("src") : "",
+        webp: webp ? webp.getAttribute("srcset") : "",
+        caption: img ? (img.getAttribute("alt") || "") : ""
+      };
+    });
+
+    var clampIndex = function (i) {
+      return Math.max(0, Math.min(cards.length - 1, i));
+    };
+
+    var syncDots = function () {
+      dots.forEach(function (d, k) {
+        if (k === current) d.setAttribute("aria-current", "true");
+        else d.removeAttribute("aria-current");
+      });
+      if (prevBtn) prevBtn.disabled = current <= 0;
+      if (nextBtn) nextBtn.disabled = current >= cards.length - 1;
+    };
+
+    var goTo = function (i, smooth) {
+      current = clampIndex(i);
+      syncDots();
+      var card = cards[current];
+      // scrollIntoView — not a hand-rolled scrollLeft — so RTL is the browser's
+      // own business; block:nearest keeps the page itself from moving.
+      if (card && card.scrollIntoView) {
+        card.scrollIntoView({
+          behavior: (smooth && !reduced) ? "smooth" : "auto",
+          inline: "start",
+          block: "nearest"
+        });
+      }
+    };
+
+    var nearestIndex = function () {
+      var base = track.getBoundingClientRect().left;
+      var best = 0;
+      var bestD = Infinity;
+      cards.forEach(function (c, i) {
+        var d = Math.abs(c.getBoundingClientRect().left - base);
+        if (d < bestD) { bestD = d; best = i; }
+      });
+      return best;
+    };
+
+    var step = function (delta) {
+      var next = current + delta;
+      if (next < 0 || next > cards.length - 1) return;
+      goTo(next, true);
+    };
+
+    /* gentle auto-advance: pausable, and it only ever runs while the gallery is
+       on screen in a visible tab, on a wide layout, with motion allowed. */
+    var canAuto = function () {
+      return !reduced && !userDriven && !lbOpen && !document.hidden && tourVisible &&
+        !hovering && !focusInside && window.matchMedia &&
+        window.matchMedia("(min-width: 620px)").matches;
+    };
+    var stopAuto = function () {
+      if (autoTimer) { window.clearInterval(autoTimer); autoTimer = null; }
+    };
+    var startAuto = function () {
+      if (autoTimer || !canAuto()) return;
+      autoTimer = window.setInterval(function () {
+        if (!canAuto() || current >= cards.length - 1) { stopAuto(); return; }
+        goTo(current + 1, true);
+      }, 6000);
+    };
+    var markUser = function () {
+      userDriven = true;
+      stopAuto();
+    };
+
+    if (cards.length) {
+      if (track) {
+        var rafPending = false;
+        track.addEventListener("scroll", function () {
+          if (rafPending) return;
+          rafPending = true;
+          window.requestAnimationFrame(function () {
+            rafPending = false;
+            var i = nearestIndex();
+            if (i !== current) { current = i; syncDots(); }
+          });
+        }, { passive: true });
+      }
+
+      if (prevBtn) prevBtn.addEventListener("click", function () { markUser(); step(-1); });
+      if (nextBtn) nextBtn.addEventListener("click", function () { markUser(); step(1); });
+      dots.forEach(function (d, i) {
+        d.addEventListener("click", function () { markUser(); goTo(i, true); });
+      });
+      if (track) {
+        track.addEventListener("pointerdown", markUser, { passive: true });
+        track.addEventListener("wheel", markUser, { passive: true });
+        track.addEventListener("keydown", markUser);
+      }
+      tour.addEventListener("pointerenter", function () { hovering = true; stopAuto(); });
+      tour.addEventListener("pointerleave", function () { hovering = false; startAuto(); });
+      tour.addEventListener("focusin", function () { focusInside = true; stopAuto(); });
+      tour.addEventListener("focusout", function (e) {
+        if (tour.contains(e.relatedTarget)) return;
+        focusInside = false;
+        startAuto();
+      });
+      document.addEventListener("visibilitychange", function () {
+        if (document.hidden) stopAuto(); else startAuto();
+      });
+      if ("IntersectionObserver" in window) {
+        new IntersectionObserver(function (entries) {
+          tourVisible = entries[0].isIntersecting;
+          if (tourVisible) startAuto(); else stopAuto();
+        }, { threshold: 0.2 }).observe(tour);
+      }
+      syncDots();
+      startAuto();
+    }
+
+    var renderLb = function () {
+      var s = shots[lbIndex];
+      if (!s) return;
+      if (lbImg) {
+        var pic = lbImg.parentNode;
+        if (pic && pic.tagName === "PICTURE") {
+          var src = pic.querySelector('source[type="image/webp"]');
+          if (src && s.webp) src.setAttribute("srcset", s.webp);
+        }
+        lbImg.setAttribute("src", s.src);
+      }
+      if (lbSub) lbSub.textContent = s.caption;
+      if (lbCount) lbCount.textContent = (lbIndex + 1) + " / " + shots.length;
+    };
+
+    var closeLb = function () {
+      if (!box || !lbOpen) return;
+      lbOpen = false;
+      box.hidden = true;
+      document.body.classList.remove("lb-open");
+      if (lbTrigger && lbTrigger.focus) lbTrigger.focus();
+      lbTrigger = null;
+      startAuto();
+    };
+
+    var openLb = function (i, trigger) {
+      if (!box || !shots.length) return;
+      lbIndex = clampIndex(i);
+      lbTrigger = trigger || null;
+      renderLb();
+      box.hidden = false;
+      lbOpen = true;
+      document.body.classList.add("lb-open");
+      stopAuto();
+      if (lbClose) lbClose.focus();
+    };
+
+    var lbStep = function (delta) {
+      if (!shots.length) return;
+      lbIndex = (lbIndex + delta + shots.length) % shots.length;
+      renderLb();
+    };
+
+    cards.forEach(function (card, i) {
+      card.addEventListener("click", function (e) {
+        // Let a modified click (new tab, download) behave like a normal link.
+        if (!box || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        openLb(i, card);
+      });
+    });
+
+    if (box) {
+      box.addEventListener("click", function (e) {
+        var t = e.target;
+        if (!t || !t.closest) return;
+        if (t.closest("[data-lb-close]")) { closeLb(); return; }
+        if (t.closest("[data-lb-prev]")) { lbStep(-1); return; }
+        if (t.closest("[data-lb-next]")) { lbStep(1); return; }
+      });
+
+      // Swipe on touch; the side buttons and arrow keys carry the rest.
+      var sx = 0, sy = 0, swiping = false;
+      box.addEventListener("pointerdown", function (e) {
+        if (e.pointerType === "mouse") return;
+        swiping = true; sx = e.clientX; sy = e.clientY;
+      });
+      box.addEventListener("pointerup", function (e) {
+        if (!swiping) return;
+        swiping = false;
+        var dx = e.clientX - sx;
+        var dy = e.clientY - sy;
+        if (Math.abs(dx) < 42 || Math.abs(dx) < Math.abs(dy)) return;
+        var rtl = root.getAttribute("dir") === "rtl";
+        var forward = rtl ? dx > 0 : dx < 0;
+        lbStep(forward ? 1 : -1);
+      });
+      box.addEventListener("pointercancel", function () { swiping = false; });
+
+      document.addEventListener("keydown", function (e) {
+        if (!lbOpen) return;
+        if (e.key === "Escape") { e.preventDefault(); closeLb(); return; }
+        if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+          e.preventDefault();
+          var rtl = root.getAttribute("dir") === "rtl";
+          var forward = rtl ? e.key === "ArrowLeft" : e.key === "ArrowRight";
+          lbStep(forward ? 1 : -1);
+          return;
+        }
+        if (e.key === "Tab") {
+          var f = box.querySelectorAll("button:not([disabled])");
+          if (!f.length) return;
+          var first = f[0], last = f[f.length - 1];
+          if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+          else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+        }
+      });
+    }
+  }
 
   /* -------------------------------- year -------------------------------- */
   var y = document.getElementById("year");

@@ -35,7 +35,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="../assets/css/site.css?v=437bb87093">
+<link rel="stylesheet" href="../assets/css/site.css?v=9ef3b0148d">
 <script>
 (function(){var d=document.documentElement;d.classList.add('js');try{var t=localStorage.getItem('khatwa-theme');if(t!=='light'&&t!=='dark'){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}d.setAttribute('data-theme',t);}catch(e){}})();window.setTimeout(function(){if(!window.__khatwaReady){document.documentElement.classList.remove('js');}},1500);
 </script>
@@ -128,7 +128,7 @@
         <p>Khatwa will also arrive on independent Android stores.</p>
       </div>
       <div class="stores-grid">
-        <article class="store-card reveal" data-store="apkpure" data-store-url="" aria-disabled="true" tabindex="-1">
+        <article class="store-card reveal" data-store="apkpure" data-store-url="" data-disabled="true">
           <span class="store-logo"><img src="../assets/img/stores/apkpure.png" alt="APKPure" width="56" height="56" loading="lazy" decoding="async"></span>
           <div class="store-info">
             <h3>APKPure</h3>
@@ -137,7 +137,7 @@
           <span class="store-soon">Soon</span>
           <a class="store-link" hidden></a>
         </article>
-        <article class="store-card reveal" data-store="uptodown" data-store-url="" aria-disabled="true" tabindex="-1">
+        <article class="store-card reveal" data-store="uptodown" data-store-url="" data-disabled="true">
           <span class="store-logo"><img src="../assets/img/stores/uptodown.png" alt="Uptodown" width="56" height="56" loading="lazy" decoding="async"></span>
           <div class="store-info">
             <h3>Uptodown</h3>
@@ -148,6 +148,101 @@
         </article>
       </div>
       <p class="stores-note">These stores aren’t live yet; links will be added once the build is published.</p>
+    </div>
+  </section>
+
+  <section id="tour" aria-labelledby="tour-title">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">App tour</span>
+        <h2 id="tour-title">A tour inside Khatwa</h2>
+        <p>Real glimpses of the app’s screens just as you’ll see them after installing — from today’s wird to the full mushaf.</p>
+      </div>
+
+      <div class="tour-banner reveal">
+        <picture>
+          <source type="image/webp" srcset="../assets/img/showcase/showcase-wide.webp">
+          <img src="../assets/img/showcase/showcase-wide.jpg" alt="Khatwa banner: two app screens beside the logo and the line — a small step… building a great habit." width="1600" height="900" loading="lazy" decoding="async">
+        </picture>
+      </div>
+
+      <div class="tour-gallery reveal" data-tour>
+        <ul class="tour-track" data-tour-track aria-label="App screens">
+          <li class="tour-item">
+            <a class="tour-card" href="../assets/img/showcase/showcase-01.jpg" data-tour-open="0" data-umami-event="tour-open" data-umami-event-shot="1">
+              <picture>
+                <source type="image/webp" srcset="../assets/img/showcase/showcase-01.webp">
+                <img src="../assets/img/showcase/showcase-01.jpg" alt="Khatwa’s Today screen: today’s wird with the group’s members, the finish button and the streak cards." width="810" height="1440" loading="lazy" decoding="async">
+              </picture>
+            </a>
+          </li>
+          <li class="tour-item">
+            <a class="tour-card" href="../assets/img/showcase/showcase-02.jpg" data-tour-open="1" data-umami-event="tour-open" data-umami-event-shot="2">
+              <picture>
+                <source type="image/webp" srcset="../assets/img/showcase/showcase-02.webp">
+                <img src="../assets/img/showcase/showcase-02.jpg" alt="Khatwa’s groups list: public and private groups with their member counts and daily pages." width="810" height="1440" loading="lazy" decoding="async">
+              </picture>
+            </a>
+          </li>
+          <li class="tour-item">
+            <a class="tour-card" href="../assets/img/showcase/showcase-03.jpg" data-tour-open="2" data-umami-event="tour-open" data-umami-event-shot="3">
+              <picture>
+                <source type="image/webp" srcset="../assets/img/showcase/showcase-03.webp">
+                <img src="../assets/img/showcase/showcase-03.jpg" alt="Khatwa’s create-group screen: choosing the daily number of pages with quick presets and the khatmah’s length." width="810" height="1440" loading="lazy" decoding="async">
+              </picture>
+            </a>
+          </li>
+          <li class="tour-item">
+            <a class="tour-card" href="../assets/img/showcase/showcase-04.jpg" data-tour-open="3" data-umami-event="tour-open" data-umami-event-shot="4">
+              <picture>
+                <source type="image/webp" srcset="../assets/img/showcase/showcase-04.webp">
+                <img src="../assets/img/showcase/showcase-04.jpg" alt="Group customisation in Khatwa: the group’s name, icon and colour, or a picture of your own." width="810" height="1440" loading="lazy" decoding="async">
+              </picture>
+            </a>
+          </li>
+          <li class="tour-item">
+            <a class="tour-card" href="../assets/img/showcase/showcase-05.jpg" data-tour-open="4" data-umami-event="tour-open" data-umami-event-shot="5">
+              <picture>
+                <source type="image/webp" srcset="../assets/img/showcase/showcase-05.webp">
+                <img src="../assets/img/showcase/showcase-05.jpg" alt="Khatwa’s Mushaf tab: surahs, juz’ and pages, with continue-reading, today’s wird and download progress." width="810" height="1440" loading="lazy" decoding="async">
+              </picture>
+            </a>
+          </li>
+          <li class="tour-item">
+            <a class="tour-card" href="../assets/img/showcase/showcase-06.jpg" data-tour-open="5" data-umami-event="tour-open" data-umami-event-shot="6">
+              <picture>
+                <source type="image/webp" srcset="../assets/img/showcase/showcase-06.webp">
+                <img src="../assets/img/showcase/showcase-06.jpg" alt="The mushaf reader in Khatwa: a printed-mushaf page from Surah Yusuf with its page and juz’ number." width="810" height="1440" loading="lazy" decoding="async">
+              </picture>
+            </a>
+          </li>
+          <li class="tour-item">
+            <a class="tour-card" href="../assets/img/showcase/showcase-07.jpg" data-tour-open="6" data-umami-event="tour-open" data-umami-event-shot="7">
+              <picture>
+                <source type="image/webp" srcset="../assets/img/showcase/showcase-07.webp">
+                <img src="../assets/img/showcase/showcase-07.jpg" alt="Khatwa’s ranking screen: a points leaderboard for the group’s members." width="810" height="1440" loading="lazy" decoding="async">
+              </picture>
+            </a>
+          </li>
+        </ul>
+        <div class="tour-controls">
+          <button type="button" class="tour-arrow tour-arrow-prev" data-tour-prev aria-label="Previous screen">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg>
+          </button>
+          <div class="tour-dots" data-tour-dots role="group" aria-label="Jump to a screen">
+            <button type="button" class="tour-dot" data-tour-dot="0" aria-label="Screen 1" aria-current="true"></button>
+            <button type="button" class="tour-dot" data-tour-dot="1" aria-label="Screen 2"></button>
+            <button type="button" class="tour-dot" data-tour-dot="2" aria-label="Screen 3"></button>
+            <button type="button" class="tour-dot" data-tour-dot="3" aria-label="Screen 4"></button>
+            <button type="button" class="tour-dot" data-tour-dot="4" aria-label="Screen 5"></button>
+            <button type="button" class="tour-dot" data-tour-dot="5" aria-label="Screen 6"></button>
+            <button type="button" class="tour-dot" data-tour-dot="6" aria-label="Screen 7"></button>
+          </div>
+          <button type="button" class="tour-arrow tour-arrow-next" data-tour-next aria-label="Next screen">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -331,7 +426,32 @@
     </div>
   </div>
 </footer>
-<script src="../assets/js/site.js?v=74769fc14e" defer></script>
+
+<div class="lightbox" data-lightbox role="dialog" aria-modal="true" aria-label="A look at the app's screens" hidden>
+  <div class="lightbox-scrim" data-lb-close></div>
+  <div class="lightbox-panel">
+    <figure class="lightbox-figure">
+      <picture>
+        <source type="image/webp" srcset="../assets/img/showcase/showcase-01.webp">
+        <img class="lightbox-img" data-lb-img src="../assets/img/showcase/showcase-01.jpg" alt="" width="810" height="1440" loading="lazy" decoding="async">
+      </picture>
+      <figcaption class="lightbox-caption" aria-live="polite">
+        <p class="lightbox-sub" data-lb-sub></p>
+        <p class="lightbox-count" data-lb-count></p>
+      </figcaption>
+    </figure>
+  </div>
+  <button type="button" class="lightbox-close" data-lb-close aria-label="Close">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>
+  </button>
+  <button type="button" class="lightbox-arrow lightbox-arrow-prev" data-lb-prev aria-label="Previous screen">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg>
+  </button>
+  <button type="button" class="lightbox-arrow lightbox-arrow-next" data-lb-next aria-label="Next screen">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg>
+  </button>
+</div>
+<script src="../assets/js/site.js?v=9f0dbe306b" defer></script>
 <script defer src="https://cloud.umami.is/script.js" data-website-id="656e3f40-df70-45b8-b2e8-3d13e5a94e90"></script>
 <script src="../assets/js/analytics.js?v=9f768e6b68" defer></script>
 <script src="../assets/js/clarity-tags.js?v=cf3110e4c5" defer></script>
