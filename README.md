@@ -31,6 +31,7 @@ published with **GitHub Pages** straight from this repository (no build step).
 ├── assets/
 │   ├── css/site.css      # the design system (tokens from the app)
 │   ├── js/site.js        # theme + language toggles, live stats, store links
+│   ├── js/analytics.js   # GoatCounter events (cookieless, no-throw)
 │   └── img/              # coloured icon set (96–512), favicon, og-image.jpg (1200×630)
 │       └── stores/       # official APKPure & Uptodown logos (self-hosted)
 └── tool/
@@ -107,6 +108,66 @@ works). The moment a URL is non-empty, `site.js` turns that card into a real,
 keyboard-focusable link (`target="_blank" rel="noopener noreferrer"`), removes
 `aria-disabled`, hides the «قريبًا» pill and enables the hover/focus styles.
 An empty URL keeps the disabled card exactly as designed.
+
+## Analytics (GoatCounter)
+
+The website uses **[GoatCounter](https://www.goatcounter.com/)** — cookie-less,
+privacy-friendly analytics. Account **`7sn-17`**, dashboard
+**https://7sn-17.goatcounter.com**.
+
+- The tracking snippet lives **once, right before `</body>` on every page**, and
+  comes *before* `assets/js/analytics.js` so `window.goatcounter` is available.
+  No page uses GoatCounter's built-in `data-goatcounter-click`; every custom
+  event goes through our own delegated `data-gc-event` mechanism, so a single
+  click is never counted twice.
+- Pageviews are recorded automatically by `count.js`; `analytics.js` adds
+  **events only**, always as `{ path, title, event: true }`.
+- It is **progressive enhancement**: if `gc.zgo.at` is blocked or the network is
+  down, every call is a silent no-op — no console errors, and the page behaves
+  identically with JavaScript disabled.
+
+### Event taxonomy
+
+| Event | Fires on | Title |
+| --- | --- | --- |
+| `download-64bit` | every 64-bit APK link (hero + drawer) | AR «تحميل التطبيق (64-بت)» / EN "Download app (64-bit)" |
+| `download-32bit` | every 32-bit APK link (hero + drawer) | AR «تحميل للأجهزة القديمة (32-بت)» / EN "Download for older devices (32-bit)" |
+| `store-apkpure`, `store-uptodown` | the store cards **once they are live** | store name |
+| `lang-switch-ar-en`, `lang-switch-en-ar` | the header language control | localized |
+| `theme-toggle` | the day/night switch | theme (light/dark) + AR/EN |
+| `nav-features`, `nav-how`, `nav-privacy`, `nav-terms` | header + drawer nav | localized |
+| `footer-privacy`, `footer-terms` | footer legal links | localized |
+| `github-source` | footer "source code" link | localized |
+| `contact-email`, `contact-whatsapp`, `contact-telegram` | mailto / wa.me / t.me links | localized |
+| `outbound-<host-with-dashes>` | any other external link | anchor text (≤ 120 chars) |
+| `faq-open` | opening an FAQ `<details>` (the legal TOC is excluded) | question summary (≤ 80 chars) |
+| `scroll-50`, `scroll-90` | reaching 50% / 90% of the page, once each | page path + AR/EN |
+| `page-404` | the 404 page | the missing path + AR/EN |
+
+An explicit `data-gc-event` always wins, so an outbound click can never also be
+counted as a download. Event names are lowercase ASCII with hyphens.
+
+### Store cards (coming soon)
+
+The APKPure and Uptodown cards are **disabled** today and deliberately carry no
+`data-gc-event`, so nothing fires. When a real store URL is set (see *Store
+badges* → the `STORES` object in `site.js`), the activation code must **also**
+add `data-gc-event="store-apkpure"` (or `store-uptodown`) and a localized
+`data-gc-title` to that card's link.
+
+### Ignoring your own visits
+
+GoatCounter counts every request. To keep your own traffic out, open the
+dashboard → **Settings** and either *ignore your IP*, or use a browser profile
+that blocks `gc.zgo.at`. The dashboard's **Settings → Ignoring** page lists the
+exact options (IP, path, and "Ignore all requests from this browser" cookie).
+
+### Privacy
+
+GoatCounter sets no cookies and stores no IP addresses or personal data — only
+aggregate counts (page, referrer, browser/OS, country). This is described in the
+privacy policy (§12 *Website analytics* / «تحليلات الموقع») and applies to the
+**website only**, not the Android app.
 
 ## App
 

@@ -16,6 +16,7 @@ const hash = (rel) =>
 
 const cssV = hash("assets/css/site.css");
 const jsV = hash("assets/js/site.js");
+const anV = hash("assets/js/analytics.js");
 
 const PAGES = [
   "index.html",
@@ -31,6 +32,7 @@ const PAGES = [
 // with or without an existing `?v=…` token, and keep the leading prefix.
 const cssRe = /((?:\.\.\/|\/)?)assets\/css\/site\.css(?:\?v=[0-9a-f]+)?/g;
 const jsRe = /((?:\.\.\/|\/)?)assets\/js\/site\.js(?:\?v=[0-9a-f]+)?/g;
+const anRe = /((?:\.\.\/|\/)?)assets\/js\/analytics\.js(?:\?v=[0-9a-f]+)?/g;
 
 let changed = 0;
 for (const rel of PAGES) {
@@ -38,11 +40,12 @@ for (const rel of PAGES) {
   const before = fs.readFileSync(p, "utf8");
   const after = before
     .replace(cssRe, (_, pre) => `${pre}assets/css/site.css?v=${cssV}`)
-    .replace(jsRe, (_, pre) => `${pre}assets/js/site.js?v=${jsV}`);
+    .replace(jsRe, (_, pre) => `${pre}assets/js/site.js?v=${jsV}`)
+    .replace(anRe, (_, pre) => `${pre}assets/js/analytics.js?v=${anV}`);
   if (after !== before) {
     fs.writeFileSync(p, after);
     changed++;
   }
 }
 
-console.log(`css ?v=${cssV}  js ?v=${jsV}  (${changed} page(s) updated)`);
+console.log(`css ?v=${cssV}  js ?v=${jsV}  analytics ?v=${anV}  (${changed} page(s) updated)`);

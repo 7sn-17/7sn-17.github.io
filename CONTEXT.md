@@ -382,3 +382,23 @@ entries; correct absolute URLs, no trailing-slash surprises.
   `og:image:type`, `og:image:alt` and `twitter:image:alt`, with a `?v=` token on
   the image URL. `make_assets.mjs` no longer generates the OG image.
 - Docs (`README.md`, `CONTEXT.md`) updated to match.
+
+## Iteration 4 — GoatCounter analytics (applied)
+
+- **Account** `7sn-17`, dashboard https://7sn-17.goatcounter.com. The snippet
+  (`async src="https://gc.zgo.at/count.js"`) is placed once, before `</body>`,
+  **before** `assets/js/analytics.js` (deferred) so `window.goatcounter` exists.
+- **No `data-goatcounter-click`** anywhere: all custom events go through the
+  delegated `data-gc-event` mechanism in `analytics.js`, so a click is never
+  counted twice. Pageviews stay automatic via `count.js`.
+- **Events**: downloads (64/32), lang-switch, theme-toggle, nav, footer legal,
+  github-source, contacts, `outbound-<host>`, `faq-open`, `scroll-50/90`,
+  `page-404`. Full table in `README.md`. Store cards stay untagged while disabled.
+- **Resilience**: `gcEvent()` queues when the library is late (polls up to 5 s),
+  and every path is wrapped in try/catch — a blocked GoatCounter is a silent
+  no-op with zero console errors.
+- **Legal**: privacy policy gains section **12 «تحليلات الموقع (GoatCounter)» /
+  "Website analytics (GoatCounter)"** (sections 12–14 renumbered to 13–15), a TOC
+  entry, a compliance-summary line, and a «آخر تحديث / Last updated» date.
+  Effective date stays 14 December 2026.
+- **No CSP / referrer meta exist**, so nothing was added there.
