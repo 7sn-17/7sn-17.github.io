@@ -191,7 +191,7 @@
   /* ------------------------ live release statistics --------------------- */
   // Progressive enhancement: the HTML already shows honest static fallbacks.
   // We only ever replace a value with a number the GitHub API actually gave us.
-  var CACHE_KEY = "khatwa-gh-stats-v2";
+  var CACHE_KEY = "khatwa-gh-stats-v3";
   var TTL = 6 * 60 * 60 * 1000; // 6 hours
   var API = "https://api.github.com/repos/7sn-17/khatwa/releases?per_page=100";
   // The downloads figure is GitHub's own download_count summed over every
