@@ -295,3 +295,21 @@ entries; correct absolute URLs, no trailing-slash surprises.
 - Every internal link resolves; AR↔EN switcher lands on the **same** page.
 - One `<h1>`, ordered headings, all images have `alt`, all controls labelled.
 - No `http://` asset (mixed content), no console errors, no leftover `TODO`.
+
+## Iteration 2 — UI/UX refinement (applied)
+
+- **Tap highlight removed** globally (`-webkit-tap-highlight-color: transparent`,
+  `touch-action: manipulation`); keyboard `:focus-visible` outline kept in gold.
+- **Real coloured icon**: the asset generator had an RGB→grayscale bug (the
+  3-channel case fell through to the grey branch); fixed, so every icon/OG is
+  full colour. Sizes: 96 (header/footer), 192, 512, 180 apple-touch, 32/16
+  favicon, ICO; hero uses a 256 px `app-icon.png` with `decoding="async"`.
+- **Hero card**: dual downloads (64/32-bit) + version/size/downloads/
+  compatibility stats + trust chips. Stats are fetched once from the GitHub
+  API, cached 6 h, with static fallbacks (never invented).
+- **Header**: glass, 64/56 px, scroll-shrink, active underline, dual wordmark,
+  icon-only toggles on phones, hamburger drawer (focus trap, Escape, scroll lock).
+- **Landing polish**: scroll-reveal (IntersectionObserver, 60 ms stagger, gated
+  on `.js`, reduced-motion safe, no-JS visible), hero entrance, section rhythm.
+- **Legal pages**: 72ch measure, collapsible TOC (`<details open>`), print kept.
+- Docs (`README.md`) updated to match.

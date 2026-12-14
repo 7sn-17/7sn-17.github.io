@@ -97,11 +97,15 @@ function decodePng(buf) {
   const rgba = Buffer.alloc(ihdr.w * ihdr.h * 4);
   for (let i = 0, j = 0; i < ihdr.w * ihdr.h; i++, j += ch) {
     const o = i * 4;
-    if (ch === 4) {
-      rgba[o] = out[j]; rgba[o + 1] = out[j + 1]; rgba[o + 2] = out[j + 2]; rgba[o + 3] = out[j + 3];
+    if (ch === 3 || ch === 4) {
+      // RGB / RGBA: keep every channel (this is the colour case).
+      rgba[o] = out[j]; rgba[o + 1] = out[j + 1]; rgba[o + 2] = out[j + 2];
+      rgba[o + 3] = ch === 4 ? out[j + 3] : 255;
     } else if (ch === 2) {
-      rgba[o] = out[j]; rgba[o + 1] = out[j + 1]; rgba[o + 2] = out[j + 2]; rgba[o + 3] = 255;
+      // Grey + alpha.
+      rgba[o] = rgba[o + 1] = rgba[o + 2] = out[j]; rgba[o + 3] = out[j + 1];
     } else {
+      // Single-channel grey.
       rgba[o] = rgba[o + 1] = rgba[o + 2] = out[j]; rgba[o + 3] = 255;
     }
   }
@@ -324,17 +328,19 @@ function main() {
   const icon = decodePng(fs.readFileSync(SRC));
 
   // App icon in a square, at every raster size the web needs.
-  const sizes = { 512: 512, 192: 192, 180: 180, 32: 32, 16: 16 };
+  const sizes = { 512: 512, 256: 256, 192: 192, 180: 180, 96: 96, 32: 32, 16: 16 };
   const bySize = {};
   for (const [name, s] of Object.entries(sizes)) bySize[name] = resize(icon, s, s);
 
   write(path.join(OUT, 'icon-512.png'), encodePng(512, 512, bySize['512'].rgba));
   write(path.join(OUT, 'icon-192.png'), encodePng(192, 192, bySize['192'].rgba));
+  // 96px: the header/footer brand mark (2–3× its rendered size).
+  write(path.join(OUT, 'icon-96.png'), encodePng(96, 96, bySize['96'].rgba));
   write(path.join(OUT, 'apple-touch-icon.png'), encodePng(180, 180, bySize['180'].rgba));
   write(path.join(OUT, 'favicon-32.png'), encodePng(32, 32, bySize['32'].rgba));
   write(path.join(OUT, 'favicon-16.png'), encodePng(16, 16, bySize['16'].rgba));
-  // A plain-PNG copy named app-icon.png for the landing hero.
-  write(path.join(OUT, 'app-icon.png'), encodePng(512, 512, bySize['512'].rgba));
+  // A 256px copy for the landing hero (eager, ~2× its rendered size).
+  write(path.join(OUT, 'app-icon.png'), encodePng(256, 256, bySize['256'].rgba));
 
   // favicon.ico (a single 32×32 PNG payload inside an ICO container).
   const png32 = encodePng(32, 32, bySize['32'].rgba);

@@ -31,11 +31,26 @@ published with **GitHub Pages** straight from this repository (no build step).
 ├── assets/
 │   ├── css/site.css      # the design system (tokens from the app)
 │   ├── js/site.js        # theme + language toggles
-│   └── img/              # icons, favicons, OG image
+│   └── img/              # coloured icon set (96–512), favicon, 1200×630 OG
 └── tool/
     ├── make_assets.mjs   # regenerates the icons/OG (Node built-ins only)
     └── check_site.mjs    # link / structure / accessibility sanity check
 ```
+
+## Landing highlights
+
+- Premium emerald hero card with the real **coloured** app icon, dual downloads
+  (64-bit `Khatwa.apk` / 32-bit `Khatwa-armeabi-v7a.apk`) and an honest stats
+  strip: latest version, APK size, total downloads and Android compatibility.
+- The stats are **progressive enhancement**: read once from the GitHub Releases
+  API and cached for 6 hours, with static fallbacks (v1.0.4 · 29.7 MB · —) and
+  no invented numbers when the API is unavailable or rate-limited.
+- Glass sticky header with scroll-shrink, active-section underline, and a
+  mobile drawer (focus trap, Escape to close, body scroll lock, 44px targets).
+- Scroll-reveal animations that respect `prefers-reduced-motion` and are
+  **visible without JavaScript** (the hidden state is gated on a `.js` class).
+- Zero tap-highlight on mobile (`-webkit-tap-highlight-color: transparent` +
+  `touch-action: manipulation`).
 
 ## App
 
