@@ -76,7 +76,7 @@ from Google Fonts. Radii 12/14/18/20/26, page gutter 20px.
 Layout: `.wrap` · `section` · `.section-head` (+ `.eyebrow`, `h2`, `p`)
 Header: `.site-header` `.header-inner` `.brand` (`.brand-icon` + `.brand-mark`, `.brand-word` → `.brand-ar` / `.brand-en`) `.nav` `.header-actions` `.header-cta` `.lang-toggle`
 Theme/lang: `.icon-btn` (ids `theme-toggle`, `menu-toggle`; nav id `primary-nav`; lang link class `.lang-toggle`)
-Stores: `.stores` `.stores-head` `.stores-grid` `.store-card` `.store-logo` `.store-info` `.store-ar` `.store-soon` `.store-link` `.stores-note`
+Stores: `.stores` `.stores-head` `.stores-grid` `.store-card` `.store-logo` `.store-info` `.store-soon` `.store-link` `.stores-note`
 Hero: `.hero` (`.hero-inner` `.hero-icon` `.hero-tagline` `.hero-lead`
 `.hero-cta` `.hero-meta`)
 Buttons: `.btn` + `.btn-gold` / `.btn-ghost` / `.btn-outline`
@@ -203,7 +203,7 @@ is set (see the site README → *Store badges*), so nothing is ever a dead link.
       </article>
       <article class="store-card reveal" data-store="uptodown" data-store-url="" aria-disabled="true" tabindex="-1">
         <span class="store-logo"><img src="assets/img/stores/uptodown.png" alt="Uptodown" width="56" height="56" loading="lazy" decoding="async"></span>
-        <div class="store-info"><h3>Uptodown <span class="store-ar" lang="ar">أبتوداون</span></h3><p>متجر عالمي موثوق</p></div>
+        <div class="store-info"><h3>Uptodown</h3><p>متجر عالمي موثوق</p></div>
         <span class="store-soon">قريبًا</span>
         <a class="store-link" hidden></a>
       </article>

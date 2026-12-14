@@ -35,6 +35,7 @@ published with **GitHub Pages** straight from this repository (no build step).
 │       └── stores/       # official APKPure & Uptodown logos (self-hosted)
 └── tool/
     ├── make_assets.mjs   # regenerates the icons/OG (Node built-ins only)
+    ├── stamp_assets.mjs  # content-hashes the CSS/JS links (cache-busting)
     └── check_site.mjs    # link / structure / accessibility sanity check
 ```
 
@@ -46,11 +47,14 @@ published with **GitHub Pages** straight from this repository (no build step).
 - The stats are **progressive enhancement**: read once from the GitHub Releases
   API and cached for 6 hours, with static fallbacks (v1.0.4 · 29.7 MB · —) and
   no invented numbers when the API is unavailable or rate-limited.
-- Glass sticky header with scroll-shrink, **centred pill navigation**, a gold
-  download button, a language toggle and a theme toggle; the brand is an icon
-  tile with the Arabic wordmark over a small Latin one. On small screens a
-  mobile drawer (focus trap, Escape to close, body scroll lock, 44px targets)
-  replaces the nav.
+- Glass sticky header with scroll-shrink and a **centred pill nav** on desktop.
+  The brand is an icon tile + the Arabic wordmark over a small Latin one; the
+  action group is three compact 38px glass controls — language (`EN` / `ع`), the
+  theme toggle and the hamburger. **There is no download text link in the
+  header**: on mobile the hamburger opens a drawer with large nav targets and a
+  prominent full-width gold **«تحميل التطبيق»** CTA plus the 32-bit secondary
+  link (the drawer is the only place a mobile visitor needs to reach the APK).
+  Focus trap, Escape to close and body scroll lock are handled in `site.js`.
 - A «قريبًا على» / "Coming soon to" strip under the hero announcing the
   **APKPure** and **Uptodown** builds (see *Store badges* below).
 - Scroll-reveal animations that respect `prefers-reduced-motion` and are
