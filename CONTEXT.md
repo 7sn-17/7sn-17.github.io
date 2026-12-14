@@ -110,14 +110,18 @@ Helpers: `.visually-hidden` `.skip-link`
 <meta property="og:title" content="…">
 <meta property="og:description" content="…">
 <meta property="og:url" content="https://7sn-17.github.io/PATH">
-<meta property="og:image" content="https://7sn-17.github.io/assets/img/og-image.png">
+<meta property="og:image" content="https://7sn-17.github.io/assets/img/og-image.jpg?v=20261214b">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:secure_url" content="https://7sn-17.github.io/assets/img/og-image.jpg?v=20261214b">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:alt" content="…">       <!-- one line per language -->
 <meta property="og:locale" content="ar_SY">      <!-- /en/ pages: en_US -->
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="…">
 <meta name="twitter:description" content="…">
-<meta name="twitter:image" content="https://7sn-17.github.io/assets/img/og-image.png">
+<meta name="twitter:image" content="https://7sn-17.github.io/assets/img/og-image.jpg?v=20261214b">
+<meta name="twitter:image:alt" content="…">       <!-- one line per language -->
 <link rel="icon" href="/assets/img/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="/assets/img/favicon-16.png">
@@ -343,7 +347,7 @@ entries; correct absolute URLs, no trailing-slash surprises.
 - **Tap highlight removed** globally (`-webkit-tap-highlight-color: transparent`,
   `touch-action: manipulation`); keyboard `:focus-visible` outline kept in gold.
 - **Real coloured icon**: the asset generator had an RGB→grayscale bug (the
-  3-channel case fell through to the grey branch); fixed, so every icon/OG is
+  3-channel case fell through to the grey branch); fixed, so every icon is
   full colour. Sizes: 96 (header/footer), 192, 512, 180 apple-touch, 32/16
   favicon, ICO; hero uses a 256 px `app-icon.png` with `decoding="async"`.
 - **Hero card**: dual downloads (64/32-bit) + version/size/downloads/
@@ -355,3 +359,26 @@ entries; correct absolute URLs, no trailing-slash surprises.
   on `.js`, reduced-motion safe, no-JS visible), hero entrance, section rhythm.
 - **Legal pages**: 72ch measure, collapsible TOC (`<details open>`), print kept.
 - Docs (`README.md`) updated to match.
+
+## Iteration 3 — stores strip, mobile header, curated OG (applied)
+
+- **Header**: the download text link is gone. The action group is three 38 px
+  glass controls — language `EN`/`ع` text pill, theme toggle, hamburger — at the
+  far corner. The hamburger opens a drawer under the header with large nav
+  targets and a full-width gold «تحميل التطبيق» CTA plus the 32-bit secondary
+  link. Nav link styling is scoped to `.nav > a`, so the drawer CTA is never
+  caught by it. `scroll-padding-top: 88px` keeps anchor targets clear.
+- **Stores strip**: «قريبًا على» / "Coming soon to" under the hero — two premium
+  cards (APKPure, Uptodown) with the official logos in white 56 px tiles, a gold
+  «قريبًا»/"Soon" pill, `aria-disabled` and **no link** until a URL is set (the
+  `STORES` object in `site.js`, or a `data-store-url` attribute).
+- **Cache-busting**: `tool/stamp_assets.mjs` hashes `site.css`/`site.js` into
+  `?v=` on every page. GitHub Pages serves assets `max-age=600`, and without a
+  token a phone could pair new HTML with the old sheet (that is what made the
+  header controls blank and the stores unstyled). Run it after editing CSS/JS.
+- **OG card**: replaced with a curated 1200×630 `assets/img/og-image.jpg` (a
+  centre crop of the 1920×1080 source — 36 px off the top and bottom, both pure
+  background — area-averaged and JPEG q85). Added `og:image:secure_url`,
+  `og:image:type`, `og:image:alt` and `twitter:image:alt`, with a `?v=` token on
+  the image URL. `make_assets.mjs` no longer generates the OG image.
+- Docs (`README.md`, `CONTEXT.md`) updated to match.

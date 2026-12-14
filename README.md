@@ -31,10 +31,10 @@ published with **GitHub Pages** straight from this repository (no build step).
 ├── assets/
 │   ├── css/site.css      # the design system (tokens from the app)
 │   ├── js/site.js        # theme + language toggles, live stats, store links
-│   └── img/              # coloured icon set (96–512), favicon, 1200×630 OG
+│   └── img/              # coloured icon set (96–512), favicon, og-image.jpg (1200×630)
 │       └── stores/       # official APKPure & Uptodown logos (self-hosted)
 └── tool/
-    ├── make_assets.mjs   # regenerates the icons/OG (Node built-ins only)
+    ├── make_assets.mjs   # regenerates the icons/favicon (not the OG image)
     ├── stamp_assets.mjs  # content-hashes the CSS/JS links (cache-busting)
     └── check_site.mjs    # link / structure / accessibility sanity check
 ```
@@ -122,12 +122,25 @@ dependency. To preview locally, serve the folder over HTTP
 ## Regenerating assets
 
 ```bash
-node tool/make_assets.mjs   # icons + favicon + 1200×630 OG image
+node tool/make_assets.mjs   # icons + favicon (the OG image is NOT generated)
+node tool/stamp_assets.mjs  # re-hash the CSS/JS cache-busters
 ```
 
 The design tokens in `assets/css/site.css` are transcribed from the app's
 `lib/core/theme/design_tokens.dart`, so the site and the app share one palette,
 radius scale and type family.
+
+### The Open Graph image
+
+The link-preview card is a **curated** 1200×630 image committed at
+`assets/img/og-image.jpg` (JPEG, ~127 KB). `tool/make_assets.mjs` deliberately
+does **not** generate it — a synthetic card would overwrite the real artwork — so
+it is safe to run at any time.
+
+To change it: replace `assets/img/og-image.jpg` (keep it 1200×630), then bump the
+`?v=` token on the `og:image` / `og:image:secure_url` / `twitter:image` meta in
+all seven pages. The token exists because WhatsApp and Telegram cache previews
+aggressively; a new URL is what forces them to re-fetch.
 
 ## Contact
 
