@@ -224,25 +224,39 @@ no three-hourly commit noise.
 
 In `assets/js/site.js`:
 
-- one `fetch("/data/download-stats.json", { cache: "no-cache" })` — the
-  absolute path works from `/` **and** `/en/` (Pages answers `304` when the file
-  has not changed);
-- the parsed document is kept in `localStorage` (`khatwa-stats-v2`) so a repeat
-  visit **paints instantly**, but the mirror is then **always** revalidated:
-  on every load, every **5 minutes** while the page stays open, and again
-  whenever the tab regains focus (a `304` counts as success — the numbers simply
-  have not moved). There is deliberately **no staleness gate**: freshness beats
-  saving one conditional request on a 542-byte file;
-- if the file cannot be read **and** there is no cache, the static values in the
-  HTML stand and downloads stays an honest **«—»** — a number is never invented;
+- **source 1, the mirror:** `fetch("/data/download-stats.json", { cache: "no-cache" })`
+  — the absolute path works from `/` **and** `/en/` (Pages answers `304` when
+  the file has not changed), and the document is kept in `localStorage`
+  (`khatwa-stats-v3`) so a repeat visit **paints instantly**;
+- **source 2, the live API — only when the mirror is stale.** GitHub's cron
+  scheduler does **not** fire for this repository (verified: zero `schedule`
+  runs across every 10-minute boundary for many hours, while `push`,
+  `workflow_dispatch` and `repository_dispatch` all work), so the mirror only
+  moves on a push or a manual run. If the mirror's `updated_at` is more than
+  **20 minutes** old, the page reads the same public releases API the workflow
+  reads — one request, **~9 KB gzipped**, hard-throttled to **once per browser
+  per 20 minutes** via `sessionStorage`. The moment the mirror starts moving
+  again this path stops being taken, and it can be deleted on its own;
+- the mirror is **always** revalidated — on load, every **5 minutes** while the
+  page stays open, and whenever the tab regains focus. There is deliberately no
+  stale-cache gate: freshness beats saving one conditional request on a 285-byte
+  file;
+- if **neither** source can be read and there is no cache, the static values in
+  the HTML stand and downloads stays an honest **«—»** — a number is never
+  invented;
 - a muted line under the stats reads «آخر تحديث للعداد: …» / "Counter last
-  updated: …", localized (`ar-u-nu-latn` / `en-GB`) from `updated_at`, with a
-  `title` noting it refreshes automatically. Its height is reserved, so filling
-  it in costs **zero layout shift**;
-- **a small refresh control** sits at the end of that line. Pressing it forces a
-  fresh fetch immediately, spins while it works and re-enables after —
-  a brief warm tint means the fetch failed. It is hidden without JavaScript, so
-  it is never a dead control.
+  updated: …", localized (`ar-u-nu-latn` / `en-GB`) from the mirror's
+  `updated_at`, with a `title` noting it refreshes automatically. Its height is
+  reserved, so filling it in costs **zero layout shift**;
+- **a small refresh control** sits at the end of that line. Pressing it forces
+  an immediate mirror check **and bypasses the API throttle**, spins while it
+  works and re-enables after — a brief warm tint means the fetch failed. It is
+  hidden without JavaScript, so it is never a dead control.
+
+> **If GitHub's scheduler ever starts working**, the API fallback simply stops
+> triggering and the mirror becomes the only source again. To drop the fallback
+> entirely, delete `loadFromApi` / `fromReleases` and the `mirrorIsStale` branch
+> in `loadStats` — nothing else depends on them.
 
 ## Contact icons
 

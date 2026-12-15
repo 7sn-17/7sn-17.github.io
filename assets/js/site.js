@@ -188,29 +188,45 @@
   }
 
   /* ----------------------- release statistics mirror -------------------- */
-  // The counters live in `data/download-stats.json`, rebuilt every 10 minutes
-  // by .github/workflows/update-download-stats.yml. One small same-origin file
-  // is instant and unmetered, where calling the GitHub API from the browser was
-  // slow (a 50 KB releases payload) and rate-limited (60/h).
+  // Two sources, in order:
+  //
+  //  1. `data/download-stats.json` — a 285-byte same-origin mirror rebuilt by
+  //     .github/workflows/update-download-stats.yml. It is the fast path.
+  //  2. The public GitHub releases API — used ONLY when that mirror is plainly
+  //     stale, because GitHub's cron scheduler does not fire for this repository
+  //     (0 scheduled runs across every 10-minute boundary for many hours), so the
+  //     mirror only moves on a push or a manual run. The call is ~9 KB gzipped
+  //     and is hard-throttled to once per browser per 20 minutes; if it fails the
+  //     mirror's value stands. The moment the mirror starts moving again this
+  //     path stops being taken, and it can be deleted without touching anything
+  //     else.
   //
   // Freshness beats saving one conditional request: the cached copy paints
-  // immediately, then the mirror is ALWAYS revalidated — on load, again whenever
-  // the tab regains focus, and every few minutes while the page stays open. A
-  // value the mirror does not carry is never invented; the static fallback in
-  // the HTML simply stands.
+  // immediately, then the mirror is ALWAYS revalidated — on load, whenever the
+  // tab regains focus, and every few minutes while the page stays open. A value
+  // neither source carries is never invented; the static HTML fallback stands.
   var STATS_URL = "/data/download-stats.json";
-  var STATS_KEY = "khatwa-stats-v2";
+  var STATS_API = "https://api.github.com/repos/7sn-17/khatwa/releases?per_page=100";
+  var STATS_KEY = "khatwa-stats-v3";
   var STATS_POLL_MS = 5 * 60 * 1000; // while the page is open and visible
+  var STATS_STALE_MS = 20 * 60 * 1000; // mirror older than this → use the API
+  var STATS_THROTTLE_MS = 20 * 60 * 1000; // at most one API call per browser…
+  var STATS_THROTTLE_KEY = "khatwa-stats-api-at";
   var LOCALE = root.lang === "ar" ? "ar-u-nu-latn" : "en-GB";
   // The figure is GitHub's own download_count, summed over every release for
   // the two installers only (Khatwa.apk, Khatwa-armeabi-v7a.apk). OTA .fptc
   // patches and update.json are deliberately excluded: it counts app installs,
   // not hotfixes.
+  var APK_ABI = { "Khatwa.apk": "arm64-v8a", "Khatwa-armeabi-v7a.apk": "armeabi-v7a" };
   try {
     localStorage.removeItem("khatwa-gh-stats-v3");
     localStorage.removeItem("khatwa-stats-v1");
+    localStorage.removeItem("khatwa-stats-v2");
   } catch (e) {}
 
+  // Cache shape: { at, data, mirrorAt } — `data` is what to display (the mirror,
+  // or an API read when the mirror was stale) and `mirrorAt` is the mirror
+  // document's own updated_at, which is what staleness is judged on.
   function readStatsCache() {
     try {
       var raw = localStorage.getItem(STATS_KEY);
@@ -220,8 +236,10 @@
       return parsed;
     } catch (e) { return null; }
   }
-  function writeStatsCache(data) {
-    try { localStorage.setItem(STATS_KEY, JSON.stringify({ at: Date.now(), data: data })); } catch (e) {}
+  function writeStatsCache(data, mirrorAt) {
+    try {
+      localStorage.setItem(STATS_KEY, JSON.stringify({ at: Date.now(), data: data, mirrorAt: mirrorAt || null }));
+    } catch (e) {}
   }
   function mb(bytes) {
     // Decimal MB, to match how the release sizes are quoted (29.7 / 27.5).
@@ -256,7 +274,76 @@
       if (when) u.textContent = when;
     }
   }
-  function loadStats(done) {
+  // Shape the releases API response exactly like the mirror, so both go through
+  // the same applyStats path.
+  function fromReleases(releases) {
+    if (!Array.isArray(releases) || !releases.length) return null;
+    var live = releases.filter(function (r) { return !r.draft; });
+    var out = { total_downloads: 0, latest: {} };
+    for (var i = 0; i < live.length; i++) {
+      var assets = live[i].assets || [];
+      for (var j = 0; j < assets.length; j++) {
+        if (APK_ABI[assets[j].name]) out.total_downloads += Number(assets[j].download_count) || 0;
+      }
+    }
+    var latest = live
+      .filter(function (r) { return !r.prerelease; })
+      .sort(function (a, b) {
+        return String(b.published_at || "").localeCompare(String(a.published_at || ""));
+      })[0];
+    if (latest) {
+      out.latest.version = String(latest.tag_name || "").replace(/^v/, "");
+      out.latest.assets = {};
+      for (var name in APK_ABI) {
+        if (!Object.prototype.hasOwnProperty.call(APK_ABI, name)) continue;
+        var found = (latest.assets || []).filter(function (a) { return a.name === name; })[0];
+        if (found) out.latest.assets[APK_ABI[name]] = { name: found.name, size: Number(found.size) || 0 };
+      }
+    }
+    return out;
+  }
+
+  function mirrorStamp(mirror) {
+    var t = mirror && mirror.updated_at ? new Date(mirror.updated_at).getTime() : 0;
+    return isNaN(t) ? 0 : t;
+  }
+  function mirrorIsStale(stamp) {
+    return !stamp || Date.now() - stamp > STATS_STALE_MS;
+  }
+  function apiAllowed() {
+    try {
+      var at = Number(sessionStorage.getItem(STATS_THROTTLE_KEY)) || 0;
+      return Date.now() - at > STATS_THROTTLE_MS;
+    } catch (e) {
+      return true;
+    }
+  }
+
+  // The stale-mirror fallback. Bounded: one call per browser per 20 minutes,
+  // only on the landing pages, only when the mirror is provably old.
+  function loadFromApi(done, force) {
+    if (!window.fetch || (!force && !apiAllowed())) {
+      if (done) done(false);
+      return;
+    }
+    try { sessionStorage.setItem(STATS_THROTTLE_KEY, String(Date.now())); } catch (e) {}
+    fetch(STATS_API, { headers: { Accept: "application/vnd.github+json" }, cache: "no-cache" })
+      .then(function (res) {
+        if (!res.ok) throw new Error("http " + res.status);
+        return res.json();
+      })
+      .then(function (releases) {
+        var next = fromReleases(releases);
+        if (!next) throw new Error("bad payload");
+        applyStats(next);
+        if (done) done(true);
+      })
+      .catch(function () {
+        if (done) done(false);
+      });
+  }
+
+  function loadStats(done, force) {
     var cached = readStatsCache();
     if (cached) applyStats(cached.data); // instant paint; the file revalidates below
     if (!window.fetch) {
@@ -265,16 +352,24 @@
     }
     fetch(STATS_URL, { cache: "no-cache" })
       .then(function (res) {
-        // 304: the mirror has not moved, so what we already show still stands.
+        // 304: the mirror has not moved; the cached copy still describes it.
         if (res.status === 304) return null;
         if (!res.ok) throw new Error("http " + res.status);
         return res.json();
       })
       .then(function (data) {
-        if (!data) { if (done) done(true); return; }
-        if (typeof data.total_downloads !== "number") throw new Error("bad payload");
-        writeStatsCache(data);
-        applyStats(data);
+        if (data) {
+          if (typeof data.total_downloads !== "number") throw new Error("bad payload");
+          writeStatsCache(data, data.updated_at);
+          applyStats(data);
+        }
+        var stamp = data ? mirrorStamp(data) : cached ? mirrorStamp({ updated_at: cached.mirrorAt }) : 0;
+        if (mirrorIsStale(stamp)) {
+          // The mirror is not moving (GitHub's scheduler is not firing for this
+          // repo): read the live counters instead of showing a frozen number.
+          loadFromApi(done, force);
+          return;
+        }
         if (done) done(true);
       })
       .catch(function () {
@@ -311,7 +406,7 @@
         // Say "couldn't" without a word of copy: a brief warm tint.
         refreshBtn.classList.add("is-error");
         window.setTimeout(function () { refreshBtn.classList.remove("is-error"); }, 1400);
-      });
+      }, true); // manual → ignore the API throttle
     });
   }
 

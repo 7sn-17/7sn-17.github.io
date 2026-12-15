@@ -531,6 +531,20 @@ entries; correct absolute URLs, no trailing-slash surprises.
   loop) and on the optional `release` dispatch. `[skip ci]` is deliberately
   **not** used: it can suppress the Pages deployment for the very commit that
   publishes the new numbers.
+- **GitHub's cron does not fire for this repo.** Verified hard: the workflow is
+  active and on the default branch, yet **zero `schedule` runs** appeared across
+  every 10-minute and 30-minute boundary for hours, while `push`,
+  `workflow_dispatch` and `repository_dispatch` all worked. The mirror therefore
+  only moves on a push or a manual run — which is why the page gained a bounded
+  **live-API fallback**: when the mirror's `updated_at` is over 20 minutes old it
+  reads the same public releases endpoint (once per browser per 20 minutes, ~9 KB
+  gzipped via `sessionStorage` throttling) and shows the true number; if that
+  fails the mirror's value stands and nothing is invented. The manual refresh
+  bypasses the throttle. If the scheduler ever starts working, the fallback goes
+  quiet on its own and can be deleted in isolation.
+- **The client no longer gates on a TTL.** The cached copy paints instantly, then
+  the mirror revalidates on load, every 5 minutes while open, and on tab focus —
+  the old 15-minute cache window was why a returning visitor saw a frozen number.
 - **The file moved to `data/download-stats.json`** (was `updates/`), and the
   page adds a **manual refresh control** at the end of the
   «آخر تحديث للعداد» / "Counter last updated" line — it forces a fetch past the
