@@ -24,7 +24,7 @@ on:
   push:
     branches: [main]
   # Optional: the app repo can POST a `release` dispatch after publishing, so
-  # the counters move within seconds instead of up to half an hour.
+  # the counters move within seconds instead of up to ten minutes.
   repository_dispatch:
     types: [release]
 

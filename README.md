@@ -39,7 +39,7 @@ published with **GitHub Pages** straight from this repository (no build step).
 │       ├── stores/       # official APKPure & Uptodown logos (self-hosted)
 │       └── showcase/     # App-tour gallery: 7 cards + wide banner (WebP + JPG)
 ├── .github/workflows/
-│   └── update-download-stats.yml # rebuilds data/download-stats.json every 30 min
+│   └── update-download-stats.yml # rebuilds data/download-stats.json every 10 min
 └── tool/
     ├── make_assets.mjs   # regenerates the icons/favicon (not the OG image)
     ├── optimize_showcase.mjs # resizes the App-tour art (WebP + JPG, dev-only deps)
@@ -151,11 +151,11 @@ same-origin file: **`data/download-stats.json`**.
 
 ### How it is rebuilt (GitHub Actions)
 
-`.github/workflows/update-download-stats.yml` runs **every 30 minutes**
-(`*/30 * * * *`), on every human push to `main`, on demand
+`.github/workflows/update-download-stats.yml` runs **every 10 minutes**
+(`*/10 * * * *`), on every human push to `main`, on demand
 (`workflow_dispatch`), and — optionally — on a `release` `repository_dispatch`
 the app repo can fire after publishing, so the counters move within seconds
-rather than up to half an hour.
+rather than up to ten minutes.
 
 > **Two deliberate choices.** The job carries
 > `if: github.event_name != 'push' || github.actor != 'github-actions[bot]'` so
@@ -227,10 +227,12 @@ In `assets/js/site.js`:
 - one `fetch("/data/download-stats.json", { cache: "no-cache" })` — the
   absolute path works from `/` **and** `/en/` (Pages answers `304` when the file
   has not changed);
-- the parsed document is kept in `localStorage` (`khatwa-stats-v2`), so a repeat
-  visit **paints instantly** and only revalidates in the background, at most once
-  every **15 minutes** (a `304` counts as success — the numbers simply have not
-  moved);
+- the parsed document is kept in `localStorage` (`khatwa-stats-v2`) so a repeat
+  visit **paints instantly**, but the mirror is then **always** revalidated:
+  on every load, every **5 minutes** while the page stays open, and again
+  whenever the tab regains focus (a `304` counts as success — the numbers simply
+  have not moved). There is deliberately **no staleness gate**: freshness beats
+  saving one conditional request on a 542-byte file;
 - if the file cannot be read **and** there is no cache, the static values in the
   HTML stand and downloads stays an honest **«—»** — a number is never invented;
 - a muted line under the stats reads «آخر تحديث للعداد: …» / "Counter last
@@ -238,7 +240,7 @@ In `assets/js/site.js`:
   `title` noting it refreshes automatically. Its height is reserved, so filling
   it in costs **zero layout shift**;
 - **a small refresh control** sits at the end of that line. Pressing it forces a
-  fresh fetch (bypassing the TTL), spins while it works and re-enables after —
+  fresh fetch immediately, spins while it works and re-enables after —
   a brief warm tint means the fetch failed. It is hidden without JavaScript, so
   it is never a dead control.
 
