@@ -1356,122 +1356,66 @@ section {
   outline-offset: 3px;
 }
 
-/* --- contact: three consistent cards, never raw identifiers.
+/* --- contact: three icon-only buttons in one row, never raw identifiers.
        Icons: Font Awesome Free 7.3.1 (https://fontawesome.com) — CC BY 4.0.
-       Each card is icon tile + label + one line, and the fact that all three
-       share one structure is what makes them read as a set. --- */
-.contact-cards {
-  display: grid;
-  gap: 8px;
-}
-
-/* A roomier three-across layout, used in the FAQ. */
-.contact-cards--row {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-}
-
-@media (max-width: 640px) {
-  .contact-cards--row {
-    grid-template-columns: 1fr;
-  }
-}
-
-.contact-card {
+       Nothing is written on screen; each button carries an aria-label + title. --- */
+.contact-icons {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
-  padding: 8px 10px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-card);
-  background: var(--card);
-  text-decoration: none;
-  transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease),
-    transform var(--dur) var(--ease);
 }
 
-.contact-card:hover {
-  transform: translateY(-2px);
-  border-color: color-mix(in srgb, var(--gold) 55%, var(--line));
-  box-shadow: var(--shadow-sm);
-}
-
-.contact-card:focus-visible {
-  outline: 2px solid var(--pri);
-  outline-offset: 2px;
-}
-
-.contact-card-icon {
+.contact-icon {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
-  flex-shrink: 0;
-  border-radius: 10px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
   overflow: hidden;
   color: #fff;
+  background: #0e5a4f;
+  transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
 }
 
-.contact-card-icon--email {
+.contact-icon--email {
   background: #0e5a4f;
 }
 
-.contact-card-icon--whatsapp {
+.contact-icon--whatsapp {
   background: #25d366;
 }
 
-.contact-card-icon--telegram {
+.contact-icon--telegram {
   background: #2aabee;
 }
 
-/* Font Awesome's three glyphs are 448 / 496 / 512 units wide on a 512-high
-   canvas. Sizing by HEIGHT and letting the width follow keeps them optically
-   equal — a fixed square box would make WhatsApp look smaller than Telegram. */
-.contact-card-icon svg {
+/* Font Awesome's canvases are 448 / 496 / 512 wide, so size by HEIGHT and let
+   the width follow — that is what keeps the three glyphs optically equal. */
+.contact-icon svg {
   display: block;
-  height: 17px;
+  height: 18px;
   width: auto;
   fill: currentColor;
 }
 
-.contact-card-text {
-  display: grid;
-  gap: 1px;
-  min-width: 0;
+.contact-icon:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 50%, transparent),
+    var(--shadow-sm);
 }
 
-.contact-card-title {
-  font-size: 0.9rem;
-  font-weight: 600;
-  line-height: 1.2;
-  color: var(--ink);
-}
-
-.contact-card-sub {
-  font-size: 0.74rem;
-  line-height: 1.25;
-  color: var(--muted-strong);
-}
-
-/* The row layout has more room, so the cards scale up together. */
-.contact-cards--row .contact-card {
-  gap: 12px;
-  padding: 12px 14px;
-}
-
-.contact-cards--row .contact-card-icon {
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-}
-
-.contact-cards--row .contact-card-icon svg {
-  height: 19px;
+.contact-icon:focus-visible {
+  outline: 2px solid var(--pri);
+  outline-offset: 3px;
 }
 
 /* Centred in the FAQ head. */
-.section-head .contact-cards {
+.section-head .contact-icons {
+  justify-content: center;
   margin-top: 18px;
 }
 

@@ -258,47 +258,45 @@ In `assets/js/site.js`:
 > entirely, delete `loadFromApi` / `fromReleases` and the `mirrorIsStale` branch
 > in `loadStats` — nothing else depends on them.
 
-## Contact cards
+## Contact icons
 
 The footer (all seven pages) and the landing FAQ render contact as **three
-consistent cards**, never raw text:
+icon-only buttons in one row** — no labels, nothing written on screen, and never
+a raw identifier:
 
-| Service | Icon tile | Glyph |
+| Service | Button | Glyph |
 | --- | --- | --- |
 | Email | brand emerald `#0e5a4f` | Font Awesome `envelope` |
 | WhatsApp | `#25D366` | Font Awesome brand `whatsapp` |
 | Telegram | `#2AABEE` | Font Awesome brand `telegram` |
 
-Every card is the **same structure** — a rounded icon tile, a title and one short
-line — so the three read as a set:
-
 ```html
-<a class="contact-card" data-umami-event="contact-email" href="mailto:…">
-  <span class="contact-card-icon contact-card-icon--email" aria-hidden="true"><svg …/></span>
-  <span class="contact-card-text">
-    <span class="contact-card-title">البريد الإلكتروني</span>
-    <span class="contact-card-sub">لأي استفسار أو طلب</span>
-  </span>
-</a>
+<div class="contact-icons">
+  <a class="contact-icon contact-icon--email" href="mailto:…"
+     aria-label="البريد الإلكتروني" title="البريد الإلكتروني"><svg …/></a>
+  …
+</div>
 ```
 
-`.contact-cards` stacks them in the narrow footer column; `.contact-cards--row`
-lays the same cards three-across in the FAQ (one column ≤640 px). Hover lifts a
-card onto a gold border; focus draws the emerald ring.
+All three are identical **44×44 circles** (`border-radius: 50%`,
+`overflow: hidden`, flex-centred), same gap, same glyph weight — the only thing
+that differs is the brand colour. Hover lifts a button onto a gold ring; focus
+draws the emerald ring. `.section-head .contact-icons` centres the row in the FAQ.
 
 **Glyphs are inline Font Awesome Free 7.3.1 SVGs** (`viewBox` `0 0 512 512` /
 `0 0 448 512`), so the official artwork ships with the page: no extra stylesheet,
-no webfont, no third-party request, and nothing to block rendering. They are
-sized by **height** (`17px`, `19px` in the row) and allowed to take their natural
-width, because the three Font Awesome canvases differ (448 / 496 / 512 wide) —
-that is what makes them optically equal; a fixed square box would make WhatsApp
-look smaller than Telegram.
+no webfont, no third-party request, nothing render-blocking. They are sized by
+**height** (`18px`) and allowed to take their natural width, because the three
+Font Awesome canvases differ (448 / 496 / 512 wide) — that is what makes them
+optically equal; a fixed square box would make WhatsApp look smaller than
+Telegram.
 
-**Accessibility:** the icon tile is `aria-hidden`, so each link's accessible name
-is its **visible title** — no `aria-label` overriding the visible text (WCAG
-2.5.3). `mailto:` for email, `target="_blank" rel="noopener noreferrer"` for the
-two messengers, and `contact-email` / `contact-whatsapp` / `contact-telegram`
-still fire in Umami and mirror to Clarity.
+**Accessibility:** with no visible text, each button carries a real
+`aria-label` **and** a `title` tooltip (AR/EN per page), and the glyph is inside
+an `aria-hidden` span so it is never announced. `mailto:` for email,
+`target="_blank" rel="noopener noreferrer"` for the two messengers, and
+`contact-email` / `contact-whatsapp` / `contact-telegram` still fire in Umami and
+mirror to Clarity.
 
 > **Attribution:** icons are **Font Awesome Free** by Fonticons, Inc.
 > (<https://fontawesome.com>, free licence: icons **CC BY 4.0**, fonts SIL OFL
