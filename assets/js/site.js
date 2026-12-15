@@ -335,6 +335,9 @@
       .then(function (releases) {
         var next = fromReleases(releases);
         if (!next) throw new Error("bad payload");
+        // These numbers were read just now, so the freshness line should say so
+        // rather than keep showing the stale mirror's build time.
+        next.updated_at = new Date().toISOString();
         applyStats(next);
         if (done) done(true);
       })
