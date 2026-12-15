@@ -313,7 +313,7 @@ heatmaps and session recordings.
   `terms` / `404`) — and mirrors only the meaningful conversions with
   `clarity("event", …)`: `download-64bit`, `download-32bit`,
   `lang-switch-ar-en`/`lang-switch-en-ar`, `theme-toggle`, `contact-email`,
-  `contact-whatsapp`, `contact-telegram`, `github-source`, `page-404`. Clarity
+  `contact-whatsapp`, `contact-telegram`, `page-404`. Clarity
   already auto-captures raw clicks for heatmaps, so navigation / scroll / FAQ are
   deliberately **not** mirrored, and each mirrored event fires **once per click**
   (one delegated listener; the theme button is handled once). If Clarity is
@@ -336,7 +336,7 @@ names/values, and favour few, meaningful events over high-frequency ones.
 | `store-apkpure`, `store-uptodown` | the store cards **once live** | `lang` |
 | `lang-switch-ar-en`, `lang-switch-en-ar` | the header language control | `lang` |
 | `nav-features`, `nav-how`, `nav-privacy`, `nav-terms` | header + drawer nav | `lang` |
-| `footer-privacy`, `footer-terms`, `github-source` | footer links | `lang` |
+| `footer-privacy`, `footer-terms` | footer links | `lang` |
 | `contact-email`, `contact-whatsapp`, `contact-telegram` | mailto / wa.me / t.me links | `lang` |
 | `theme-toggle` | the day/night switch | `theme` (light \| dark), `lang` |
 | `tour-open` | opening an App-tour card in the lightbox | `shot` (1–7) |
@@ -346,19 +346,20 @@ names/values, and favour few, meaningful events over high-frequency ones.
 | `page-404` | the 404 page | `path`, `lang` |
 | `outbound` | any untagged external http(s) link | `host`, `lang` |
 
-`placement` is emitted for the **direct APK links** only; the footer
-"download the app" link opens the GitHub releases page, so it is reported as
-`outbound`.
+`placement` is emitted for the **direct APK links** only — hero, the mobile
+drawer, and the footer's App column. Every download link on the site points
+straight at an APK; nothing routes through the GitHub releases page any more, so
+no download is reported as a generic `outbound`.
 
 ### Goals, funnels and segments (dashboard setup)
 
 - **Goals** (a conversion per event): `download-64bit`, `download-32bit`,
   `contact-whatsapp`, `contact-email`.
 - **Funnels**: (1) `/` → `download-64bit`; (2) `/` →
-  `store-apkpure`/`store-uptodown` (once activated); (3) `/` →
-  `github-source`.
+  `store-apkpure`/`store-uptodown` (once activated); (3) `/` → `tour-open`
+  (showcase engagement).
 - **Segments**: `lang = ar` vs `lang = en`; `placement = hero` vs
-  `drawer`; `theme = light` vs `dark`.
+  `drawer` vs `footer`; `theme = light` vs `dark`.
 - **Reports to watch**: Pages, Referrers, UTM, Countries, Devices, Events, Event
   Properties, Funnels, Retention.
 

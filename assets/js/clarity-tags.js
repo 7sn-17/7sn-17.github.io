@@ -48,8 +48,7 @@
     "lang-switch-en-ar": 1,
     "contact-email": 1,
     "contact-whatsapp": 1,
-    "contact-telegram": 1,
-    "github-source": 1
+    "contact-telegram": 1
   };
 
   // One delegated listener → one Clarity event per click (never twice).

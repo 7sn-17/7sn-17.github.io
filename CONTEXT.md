@@ -199,23 +199,29 @@ is set (see the site README → *Store badges*), so nothing is ever a dead link.
       <p>ستجد «خطوة» قريبًا في متاجر أندرويد المستقلة أيضاً.</p>
     </div>
     <div class="stores-grid">
-      <article class="store-card reveal" data-store="apkpure" data-store-url="" aria-disabled="true" tabindex="-1">
+      <article class="store-card reveal" data-store="apkpure" data-store-url="" data-disabled="true">
         <span class="store-logo"><img src="assets/img/stores/apkpure.png" alt="APKPure" width="56" height="56" loading="lazy" decoding="async"></span>
-        <div class="store-info"><h3>APKPure</h3><p>نسخة مستقلة للمتجر</p></div>
+        <div class="store-info"><h3>APKPure</h3><p>متجر أندرويد بديل</p></div>
         <span class="store-soon">قريبًا</span>       <!-- /en/: Soon -->
         <a class="store-link" hidden></a>
       </article>
-      <article class="store-card reveal" data-store="uptodown" data-store-url="" aria-disabled="true" tabindex="-1">
+      <article class="store-card reveal" data-store="uptodown" data-store-url="" data-disabled="true">
         <span class="store-logo"><img src="assets/img/stores/uptodown.png" alt="Uptodown" width="56" height="56" loading="lazy" decoding="async"></span>
-        <div class="store-info"><h3>Uptodown</h3><p>متجر عالمي موثوق</p></div>
+        <div class="store-info"><h3>Uptodown</h3><p>متجر عالمي للتطبيقات</p></div>
         <span class="store-soon">قريبًا</span>
         <a class="store-link" hidden></a>
       </article>
     </div>
-    <p class="stores-note">هذه المتاجر ليست متاحة بعد؛ سنضيف الروابط فور نشر النسخة.</p>
   </div>
 </section>
 ```
+
+> The disabled card is unmistakable on purpose: a desaturated tinted surface, a
+> dashed edge, a greyscale icon tile, muted text, `cursor: not-allowed` and no
+> hover lift — with the gold «قريبًا» pill left at full strength. `data-disabled`
+> is the CSS hook (never `aria-disabled`: ARIA 1.2 deprecates it on a plain
+> `<article>`, and the pill already states the state). There is **no footnote**
+> under the cards, and `site.js` removes the hook the moment a store URL exists.
 
 > **«قريبًا» spelling:** the tanween (U+064B) goes on the **ب** (U+0628), *before*
 > the alif — `ق ر ي ب ً ا`, never «قريباً» with the tanween over the alif.
@@ -223,42 +229,60 @@ is set (see the site README → *Store badges*), so nothing is ever a dead link.
 
 ## Exact footer (translate the labels)
 
+Group headings are gold, small-caps, **non-clickable** labels; the links under
+them are normal-weight ink with a hover/focus underline. Each group is a
+`<nav aria-labelledby>` (the contact group is a plain `<div>`). Contact is a row
+of identical circular icon buttons — never raw text.
+
 ```html
 <footer class="site-footer">
   <div class="wrap">
     <div class="footer-grid">
       <div class="footer-brand">
-        <img src="assets/img/icon-192.png" alt="" width="44" height="44">
+        <img src="assets/img/icon-96.png" alt="" width="46" height="46">
         <div>
           <strong>خطوة</strong>
           <p>رفيقك في ورد القرآن اليومي — مجّاناً، بلا إعلانات، وبياناتك لك.</p>
         </div>
       </div>
-      <div class="footer-col">
-        <h2>التطبيق</h2>
+      <nav class="footer-col" aria-labelledby="footer-app">
+        <h2 id="footer-app">التطبيق</h2>          <!-- /en/: App -->
         <ul>
-          <li><a href="https://github.com/7sn-17/khatwa/releases/latest">تحميل التطبيق</a></li>
-          <li><a href="https://github.com/7sn-17/khatwa">الشيفرة المصدرية</a></li>
+          <li><a href="https://github.com/7sn-17/khatwa/releases/latest/download/Khatwa.apk">تحميل التطبيق (64-بت)</a></li>
+          <li><a href="https://github.com/7sn-17/khatwa/releases/latest/download/Khatwa-armeabi-v7a.apk">للأجهزة القديمة (32-بت)</a></li>
         </ul>
-      </div>
-      <div class="footer-col">
-        <h2>تواصل وقانون</h2>
+      </nav>
+      <nav class="footer-col" aria-labelledby="footer-legal">
+        <h2 id="footer-legal">القانوني</h2>       <!-- /en/: Legal -->
         <ul>
           <li><a href="privacy">سياسة الخصوصية</a></li>
           <li><a href="terms">شروط الاستخدام</a></li>
-          <li><a href="mailto:hasantaha5689@gmail.com">hasantaha5689@gmail.com</a></li>
-          <li><a href="https://wa.me/963984623461">واتساب</a> · <a href="https://t.me/DOVx3">تلغرام</a></li>
         </ul>
+      </nav>
+      <div class="footer-col">
+        <h2 id="footer-contact">تواصل</h2>        <!-- /en/: Contact -->
+        <p class="footer-note">لأي سؤال أو ملاحظة، تواصل معنا مباشرةً.</p>
+        <div class="contact-icons">
+          <!-- one monochrome stroke set, 21px inside a 44–48px circle -->
+          <a class="contact-icon" href="mailto:hasantaha5689@gmail.com" aria-label="البريد الإلكتروني" title="البريد الإلكتروني">…mail…</a>
+          <a class="contact-icon" href="https://wa.me/963984623461" target="_blank" rel="noopener noreferrer" aria-label="تواصل عبر واتساب" title="واتساب">…message-circle…</a>
+          <a class="contact-icon" href="https://t.me/DOVx3" target="_blank" rel="noopener noreferrer" aria-label="تيليجرام" title="تيليجرام">…send…</a>
+        </div>
       </div>
     </div>
     <div class="footer-bottom">
-      <span>© <span id="year">2026</span> Hasan (@7sn-17) — Khatwa · <code>com.hasan.khatwa</code></span>
+      <span>© <span id="year">2026</span> Khatwa · <code>com.hasan.khatwa</code></span>
       <span class="footer-verse">﴿ وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا ﴾</span>
     </div>
   </div>
 </footer>
 <script src="assets/js/site.js" defer></script>   <!-- /en/: ../assets/js/site.js -->
 ```
+
+> There is deliberately **no link to the GitHub repository** anywhere in the
+> site chrome, and no raw email / number / handle outside the legal prose. The
+> bottom bar carries no duplicate links — privacy and terms live once, in the
+> Legal column.
 
 ## Inline SVG icons (24×24, stroke-based, `stroke="currentColor"` `fill="none"`
 `stroke-width="1.8"` `stroke-linecap="round"` `stroke-linejoin="round"`,
@@ -282,6 +306,13 @@ is set (see the site README → *Store badges*), so nothing is ever a dead link.
 - **bell** `<path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>`
 - **smartphone** `<rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M11 18.5h2"/>`
 - **check** `<path d="M4 12l5 5L20 6"/>`
+- **mail** `<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>`
+- **message-circle (WhatsApp)** `<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>`
+- **send (Telegram)** `<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>`
+  > The three contact icons are one **monochrome stroke** set at one size
+  > (21px) inside identical 44–48px circles. Never use the filled WhatsApp /
+  > Telegram brand disks: at icon size they read as heavy solid circles and
+  > clash with the outline style used everywhere else.
 - **arrow** (use `→`; in RTL it mirrors automatically) — prefer an SVG `<path d="M5 12h14M13 6l6 6-6 6"/>` for the CTA.
 
 ## Page ownership & requirements
@@ -289,11 +320,13 @@ is set (see the site README → *Store badges*), so nothing is ever a dead link.
 ### Workstream A — landing + 404 (`index.html`, `en/index.html`, `404.html`)
 Landing sections, in order (AR and EN identical):
 1. **Hero** — `.hero-icon` (app icon), `h1` = «خطوة» (AR) / "Khatwa" (EN),
-   `.hero-tagline` = «خطوة نحو رضا الله», a one-sentence `.hero-lead`, the gold
-   CTA (`.btn-gold`) → `https://github.com/7sn-17/khatwa/releases/latest`
-   labelled «تحميل التطبيق مجاناً» / "Download for Android", a ghost
-   `.btn-ghost` → the source repo, and `.hero-meta` (Android 7+ · Free · Arabic ·
-   Works offline).
+   `.hero-tagline`, a one-sentence `.hero-lead`, a gold primary `.btn-gold` →
+   `…/releases/latest/download/Khatwa.apk` (64-bit) and a quieter
+   `.btn-soft.btn-stack` → `…/Khatwa-armeabi-v7a.apk` (32-bit, with a BiDi-safe
+   `.btn-hint`), then the `.hero-stats` grid (2×2 mobile / 4-up desktop, every
+   value BiDi-isolated in `<bdi dir="ltr">`), the `.hero-stats-note` freshness
+   line and the `.hero-trust` pills.
+   **No link to the source repo — anywhere in the site chrome.**
 2. **Features** (`#features`) — 6 `.card`s with `.tile` icons (book-open, users,
    flame, trophy, book-plus, shield-check): mushaf reader · group wird · streaks
    · points & leaderboard · mazayada · private & free.
@@ -405,7 +438,7 @@ entries; correct absolute URLs, no trailing-slash surprises.
   sits once **inside `<head>`** on all seven pages, and
   `assets/js/clarity-tags.js` (deferred) sets `lang`/`theme`/`page_type` tags and
   mirrors the meaningful conversions (`download-64bit`/`download-32bit`,
-  `lang-switch-*`, `theme-toggle`, `contact-*`, `github-source`, `page-404`) —
+  `lang-switch-*`, `theme-toggle`, `contact-*`, `page-404`) —
   once per click, never duplicating Clarity's own click capture. Umami is
   untouched.
 - **No CSP / referrer meta exist**, so nothing was added there. If a CSP is ever
@@ -448,8 +481,11 @@ entries; correct absolute URLs, no trailing-slash surprises.
   (`.brand-en` is hidden ≤420px).
 - **Footer**: rebuilt for hierarchy — gold small-caps **non-clickable** headings
   (App / Legal / Contact) versus normal-weight ink links with hover/focus
-  underline; a tinted surface; a divider before a small-print bottom bar
-  (© Khatwa · `com.hasan.khatwa` · legal links · the verse).
+  underline; a tinted surface; a divider before a compact small-print bottom bar.
+  The GitHub source link is **gone** (and with it the `github-source` Umami
+  event and its Clarity mirror), and the bottom bar no longer duplicates the
+  legal links. Spacing is tight (28px between groups, 10px between links) so it
+  reads as one cohesive block.
 - **Contact**: raw identifiers are gone from every non-legal context. A shared
   `.contact-icons` row (envelope + official WhatsApp/Telegram glyphs, 44px
   circles, AR/EN `aria-label` + `title`) is used in the footer of all seven
