@@ -188,16 +188,19 @@
   }
 
   /* ----------------------- release statistics mirror -------------------- */
-  // The counters live in `data/download-stats.json`, rebuilt every half hour
+  // The counters live in `data/download-stats.json`, rebuilt every 10 minutes
   // by .github/workflows/update-download-stats.yml. One small same-origin file
   // is instant and unmetered, where calling the GitHub API from the browser was
-  // slow and rate-limited (60/h). The last good copy is kept in localStorage so
-  // a repeat visit paints immediately, then revalidates quietly behind it. A
-  // value the mirror does not carry is never invented — the static fallback in
+  // slow (a 50 KB releases payload) and rate-limited (60/h).
+  //
+  // Freshness beats saving one conditional request: the cached copy paints
+  // immediately, then the mirror is ALWAYS revalidated — on load, again whenever
+  // the tab regains focus, and every few minutes while the page stays open. A
+  // value the mirror does not carry is never invented; the static fallback in
   // the HTML simply stands.
   var STATS_URL = "/data/download-stats.json";
   var STATS_KEY = "khatwa-stats-v2";
-  var STATS_TTL = 15 * 60 * 1000; // revalidate at most every 15 minutes
+  var STATS_POLL_MS = 5 * 60 * 1000; // while the page is open and visible
   var LOCALE = root.lang === "ar" ? "ar-u-nu-latn" : "en-GB";
   // The figure is GitHub's own download_count, summed over every release for
   // the two installers only (Khatwa.apk, Khatwa-armeabi-v7a.apk). OTA .fptc
@@ -253,14 +256,9 @@
       if (when) u.textContent = when;
     }
   }
-  function loadStats(force, done) {
+  function loadStats(done) {
     var cached = readStatsCache();
-    if (cached) applyStats(cached.data);
-    // Inside the TTL the cached copy is fresh enough — unless the visitor asked.
-    if (!force && cached && Date.now() - cached.at < STATS_TTL) {
-      if (done) done(true);
-      return;
-    }
+    if (cached) applyStats(cached.data); // instant paint; the file revalidates below
     if (!window.fetch) {
       if (done) done(false);
       return;
@@ -284,10 +282,21 @@
         if (done) done(false);
       });
   }
-  if (document.querySelector("[data-stat]")) loadStats();
 
-  // A small manual refresh. The workflow only mirrors the counters every half
-  // hour, so a visitor watching the number can pull it forward themselves.
+  if (document.querySelector("[data-stat]")) {
+    loadStats();
+    // Keep the counter live while the tab stays open — the mirror is one tiny
+    // file, and a number that silently freezes is exactly what this replaces.
+    window.setInterval(function () {
+      if (!document.hidden) loadStats();
+    }, STATS_POLL_MS);
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden) loadStats();
+    });
+  }
+
+  // A small manual refresh: pull the number forward without waiting for the next
+  // scheduled rebuild.
   var refreshBtn = document.querySelector("[data-stat-refresh]");
   if (refreshBtn) {
     refreshBtn.addEventListener("click", function () {
@@ -295,7 +304,7 @@
       refreshBtn.disabled = true;
       refreshBtn.classList.add("is-busy");
       refreshBtn.classList.remove("is-error");
-      loadStats(true, function (ok) {
+      loadStats(function (ok) {
         refreshBtn.classList.remove("is-busy");
         refreshBtn.disabled = false;
         if (ok) return;
