@@ -1393,12 +1393,16 @@ section {
   background: #2aabee;
 }
 
-/* Font Awesome's canvases are 448 / 496 / 512 wide, so size by HEIGHT and let
-   the width follow — that is what keeps the three glyphs optically equal. */
+/* One fixed 20px box for all three, with the SVG's own preserveAspectRatio
+   (xMidYMid meet) scaling and centring each glyph inside it. `width: auto` is
+   avoided deliberately: an inline SVG without width/height attributes has no
+   reliable intrinsic width in every engine, which is how a glyph ends up off
+   centre (or apparently outside) its tile. */
 .contact-icon svg {
   display: block;
-  height: 18px;
-  width: auto;
+  flex: none;
+  width: 20px;
+  height: 20px;
   fill: currentColor;
 }
 

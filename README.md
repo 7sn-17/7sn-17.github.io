@@ -285,11 +285,13 @@ draws the emerald ring. `.section-head .contact-icons` centres the row in the FA
 
 **Glyphs are inline Font Awesome Free 7.3.1 SVGs** (`viewBox` `0 0 512 512` /
 `0 0 448 512`), so the official artwork ships with the page: no extra stylesheet,
-no webfont, no third-party request, nothing render-blocking. They are sized by
-**height** (`18px`) and allowed to take their natural width, because the three
-Font Awesome canvases differ (448 / 496 / 512 wide) — that is what makes them
-optically equal; a fixed square box would make WhatsApp look smaller than
-Telegram.
+no webfont, no third-party request, nothing render-blocking. Each one sits in a
+**fixed 20px box** and the SVG's own `preserveAspectRatio` (`xMidYMid meet`)
+scales and centres it — so the 448-wide WhatsApp canvas is fitted by height and
+centred, not stretched, and all three keep the same optical height dead centre
+in their tile. (`width: auto` is avoided on purpose: an inline SVG without
+`width`/`height` attributes has no reliable intrinsic width in every engine,
+which is how a glyph ends up off-centre inside its tile.)
 
 **Accessibility:** with no visible text, each button carries a real
 `aria-label` **and** a `title` tooltip (AR/EN per page), and the glyph is inside

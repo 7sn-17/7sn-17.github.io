@@ -311,11 +311,16 @@ of identical circular icon buttons — never raw text.
   `svgs/brands/whatsapp.svg`, `svgs/brands/telegram.svg`), with their own
   `viewBox` (`0 0 512 512` and `0 0 448 512`), `fill="currentColor"` and no
   wrapper circle. Icons: CC BY 4.0 (Fonticons, Inc.) — attribution in the README.
-  > Size the glyph by **height** and let the width follow (`18px`): the three FA
-  > canvases are 448 / 496 / 512 wide, so a fixed square box makes WhatsApp look
-  > smaller than Telegram. The **button** carries the brand colour (email emerald
-  > `#0e5a4f`, WhatsApp `#25D366`, Telegram `#2AABEE`) and the glyph is always
-  > literal white via `color: #fff` + `fill: currentColor`.
+  > Give every glyph the **same fixed 20px box** and let the SVG's own
+  > `preserveAspectRatio` (`xMidYMid meet`) scale and centre it inside that box:
+  > the 448-wide WhatsApp canvas is fitted by height and centred rather than
+  > stretched, so all three keep one optical height, dead centre in the tile.
+  > Never use `width: auto` here — an inline SVG with no `width`/`height`
+  > attributes has no reliable intrinsic width in every engine, and the glyph
+  > drifts off centre (or reads as if it were outside the tile). The **button**
+  > carries the brand colour (email emerald `#0e5a4f`, WhatsApp `#25D366`,
+  > Telegram `#2AABEE`), with the glyph literal white via `color: #fff` +
+  > `fill: currentColor`.
 - **refresh-cw** `<path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/>` (the stats refresh control)
 - **arrow** (use `→`; in RTL it mirrors automatically) — prefer an SVG `<path d="M5 12h14M13 6l6 6-6 6"/>` for the CTA.
 
