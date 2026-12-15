@@ -261,12 +261,17 @@ of identical circular icon buttons — never raw text.
       </nav>
       <div class="footer-col">
         <h2 id="footer-contact">تواصل</h2>        <!-- /en/: Contact -->
-        <p class="footer-note">لأي سؤال أو ملاحظة، تواصل معنا مباشرةً.</p>
-        <div class="contact-icons">
-          <!-- official brand marks: solid white glyph on the brand's own circle -->
-          <a class="contact-icon contact-icon--email" href="mailto:hasantaha5689@gmail.com" aria-label="البريد الإلكتروني" title="البريد الإلكتروني">…mail…</a>
-          <a class="contact-icon contact-icon--whatsapp" href="https://wa.me/963984623461" target="_blank" rel="noopener noreferrer" aria-label="تواصل عبر واتساب" title="واتساب">…phone…</a>
-          <a class="contact-icon contact-icon--telegram" href="https://t.me/DOVx3" target="_blank" rel="noopener noreferrer" aria-label="تيليجرام" title="تيليجرام">…send…</a>
+        <div class="contact-cards">
+          <!-- one structure ×3: icon tile + title + one line (Font Awesome Free glyphs) -->
+          <a class="contact-card" href="mailto:hasantaha5689@gmail.com">
+            <span class="contact-card-icon contact-card-icon--email" aria-hidden="true">…fa envelope…</span>
+            <span class="contact-card-text">
+              <span class="contact-card-title">البريد الإلكتروني</span>
+              <span class="contact-card-sub">لأي استفسار أو طلب</span>
+            </span>
+          </a>
+          <a class="contact-card" href="https://wa.me/963984623461" target="_blank" rel="noopener noreferrer">…واتساب / محادثة فورية…</a>
+          <a class="contact-card" href="https://t.me/DOVx3" target="_blank" rel="noopener noreferrer">…تيليجرام / تواصل مباشر…</a>
         </div>
       </div>
     </div>
@@ -306,17 +311,18 @@ of identical circular icon buttons — never raw text.
 - **bell** `<path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>`
 - **smartphone** `<rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M11 18.5h2"/>`
 - **check** `<path d="M4 12l5 5L20 6"/>`
-- **mail (filled)** `<path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>`
-- **phone (filled, WhatsApp)** `<path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>`
-- **send (filled, Telegram)** `<path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>`
-  > The three contact marks are one **filled** icon family at one optical size
-  > (22px) with `fill="currentColor"` → solid white, inside identical 48px
-  > (mobile) / 44px (desktop) circles with `border-radius: 50%` and
-  > `overflow: hidden`. The **button** carries the brand colour (email emerald
-  > `#0e5a4f`, WhatsApp `#25D366`, Telegram `#2AABEE`), which is exactly how the
-  > official WhatsApp / Telegram marks are built — never draw the mark's own
-  > filled circle inside the button, and never mix a filled disk with outline
-  > glyphs.
+- **mail / whatsapp / telegram (contact cards)** — **not hand-drawn**. These are
+  the official **Font Awesome Free 7.3.1** glyphs, inlined from
+  `@fortawesome/fontawesome-free` (`svgs/solid/envelope.svg`,
+  `svgs/brands/whatsapp.svg`, `svgs/brands/telegram.svg`), with their own
+  `viewBox` (`0 0 512 512` and `0 0 448 512`), `fill="currentColor"` and no
+  wrapper circle. Icons: CC BY 4.0 (Fonticons, Inc.) — attribution in the README.
+  > Size the glyph by **height** and let the width follow (`17px`, `19px` in the
+  > row layout): the three FA canvases are 448 / 496 / 512 wide, so a fixed
+  > square box makes WhatsApp look smaller than Telegram. The **card** carries
+  > the brand colour (email emerald `#0e5a4f`, WhatsApp `#25D366`, Telegram
+  > `#2AABEE`) on the icon tile, and the tinted text is always literal white via
+  > `color: #fff` + `fill: currentColor`.
 - **refresh-cw** `<path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/>` (the stats refresh control)
 - **arrow** (use `→`; in RTL it mirrors automatically) — prefer an SVG `<path d="M5 12h14M13 6l6 6-6 6"/>` for the CTA.
 
@@ -553,3 +559,33 @@ entries; correct absolute URLs, no trailing-slash surprises.
   but the mirror is **always** revalidated (on load, on tab focus, and every
   5 minutes while open), and a `304` counts as success. The control is hidden
   without JS, so it is never dead.
+
+## Iteration 8 — contact became three cards, with Font Awesome glyphs
+
+Supersedes the circular icon buttons of iterations 6–7 (the history above is kept
+on purpose).
+
+- **Three cards, one structure.** Contact is now `.contact-cards` → three
+  `.contact-card` links, each an icon tile + a title + one short line:
+  «البريد الإلكتروني / لأي استفسار أو طلب», «واتساب / محادثة فورية»,
+  «تيليجرام / تواصل مباشر» (EN: Email / WhatsApp / Telegram). Stacked in the
+  narrow footer column, and `.contact-cards--row` lays the same cards
+  three-across in the FAQ (one column ≤640 px). The old `.footer-note` line is
+  gone — the cards carry the copy.
+- **Official Font Awesome Free 7.3.1 glyphs**, inlined from the package's own
+  SVGs (`solid/envelope`, `brands/whatsapp`, `brands/telegram`) with their real
+  viewBoxes. Inline rather than the CDN stylesheet + webfont: the site has no
+  build step, the artwork is three small paths, and shipping a font for three
+  icons would add a render-blocking request for nothing. Sized by **height**
+  (17px; 19px in the row) because the three canvases are 448/496/512 wide — a
+  square box would shrink WhatsApp next to Telegram.
+- **Accessible name = the visible title.** The icon tile is `aria-hidden` and the
+  card has **no** `aria-label`, so WCAG 2.5.3 (label in name) holds; the old
+  icon-only buttons needed one.
+- Brand identity is unchanged: emerald `#0e5a4f` / `#25D366` / `#2AABEE` tiles
+  with literal-white glyphs; hover lifts onto a gold border, focus draws the
+  emerald ring; `mailto:`, `_blank` + `noopener noreferrer`, and the
+  `contact-*` Umami/Clarity events are untouched.
+- **Licence:** Font Awesome Free (Fonticons, Inc.) — icons CC BY 4.0; the
+  WhatsApp/Telegram marks are their owners' trademarks, used only to identify
+  the services. Attribution recorded in the README.

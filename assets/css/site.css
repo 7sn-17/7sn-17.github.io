@@ -1356,81 +1356,123 @@ section {
   outline-offset: 3px;
 }
 
-/* --- contact: a short note plus a row of identical circular icon buttons.
-       The raw address / number / handle is never shown, only a mark. All three
-       icons are one monochrome stroke set at one size — no filled brand disks,
-       which read as heavy solid circles and clashed with the outline style. --- */
-.footer-note {
-  color: var(--muted-strong);
-  font-size: 0.92rem;
-  margin-bottom: 12px;
-  max-width: 26ch;
+/* --- contact: three consistent cards, never raw identifiers.
+       Icons: Font Awesome Free 7.3.1 (https://fontawesome.com) — CC BY 4.0.
+       Each card is icon tile + label + one line, and the fact that all three
+       share one structure is what makes them read as a set. --- */
+.contact-cards {
+  display: grid;
+  gap: 8px;
 }
 
-.contact-icons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
+/* A roomier three-across layout, used in the FAQ. */
+.contact-cards--row {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
 }
 
-.contact-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 48px;
-  height: 48px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  overflow: hidden;
-  color: #fff;
-  background: #0e5a4f;
-  transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
-}
-
-/* Official brand colours. The glyph is always solid white (currentColor), so
-   the three marks share one optical size and one visual weight. */
-.contact-icon--email {
-  background: #0e5a4f;
-}
-
-.contact-icon--whatsapp {
-  background: #25d366;
-}
-
-.contact-icon--telegram {
-  background: #2aabee;
-}
-
-.contact-icon svg {
-  display: block;
-  width: 22px;
-  height: 22px;
-  fill: currentColor;
-}
-
-.contact-icon:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 50%, transparent),
-    var(--shadow-sm);
-}
-
-.contact-icon:focus-visible {
-  outline: 2px solid var(--pri);
-  outline-offset: 3px;
-}
-
-@media (min-width: 641px) {
-  .contact-icon {
-    width: 44px;
-    height: 44px;
+@media (max-width: 640px) {
+  .contact-cards--row {
+    grid-template-columns: 1fr;
   }
 }
 
-/* Centred variant for the FAQ head. */
-.section-head .contact-icons {
+.contact-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--card);
+  text-decoration: none;
+  transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease),
+    transform var(--dur) var(--ease);
+}
+
+.contact-card:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--gold) 55%, var(--line));
+  box-shadow: var(--shadow-sm);
+}
+
+.contact-card:focus-visible {
+  outline: 2px solid var(--pri);
+  outline-offset: 2px;
+}
+
+.contact-card-icon {
+  display: flex;
+  align-items: center;
   justify-content: center;
-  margin-top: 16px;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  color: #fff;
+}
+
+.contact-card-icon--email {
+  background: #0e5a4f;
+}
+
+.contact-card-icon--whatsapp {
+  background: #25d366;
+}
+
+.contact-card-icon--telegram {
+  background: #2aabee;
+}
+
+/* Font Awesome's three glyphs are 448 / 496 / 512 units wide on a 512-high
+   canvas. Sizing by HEIGHT and letting the width follow keeps them optically
+   equal — a fixed square box would make WhatsApp look smaller than Telegram. */
+.contact-card-icon svg {
+  display: block;
+  height: 17px;
+  width: auto;
+  fill: currentColor;
+}
+
+.contact-card-text {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.contact-card-title {
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.contact-card-sub {
+  font-size: 0.74rem;
+  line-height: 1.25;
+  color: var(--muted-strong);
+}
+
+/* The row layout has more room, so the cards scale up together. */
+.contact-cards--row .contact-card {
+  gap: 12px;
+  padding: 12px 14px;
+}
+
+.contact-cards--row .contact-card-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+}
+
+.contact-cards--row .contact-card-icon svg {
+  height: 19px;
+}
+
+/* Centred in the FAQ head. */
+.section-head .contact-cards {
+  margin-top: 18px;
 }
 
 /* --- bottom bar: small print, its own divider, clearly not the columns --- */

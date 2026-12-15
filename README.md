@@ -258,25 +258,53 @@ In `assets/js/site.js`:
 > entirely, delete `loadFromApi` / `fromReleases` and the `mirrorIsStale` branch
 > in `loadStats` — nothing else depends on them.
 
-## Contact icons
+## Contact cards
 
-The footer (all seven pages) and the landing FAQ render contact as a row of
-**official brand marks**, never raw text:
+The footer (all seven pages) and the landing FAQ render contact as **three
+consistent cards**, never raw text:
 
-| Service | Button | Glyph |
+| Service | Icon tile | Glyph |
 | --- | --- | --- |
-| Email | brand emerald `#0e5a4f` | solid white envelope |
-| WhatsApp | `#25D366` | solid white handset |
-| Telegram | `#2AABEE` | solid white paper plane |
+| Email | brand emerald `#0e5a4f` | Font Awesome `envelope` |
+| WhatsApp | `#25D366` | Font Awesome brand `whatsapp` |
+| Telegram | `#2AABEE` | Font Awesome brand `telegram` |
 
-All three use one filled 24×24 icon family at **22px** inside an identical
-**48px (mobile) / 44px (desktop)** circle — `border-radius: 50%`,
-`overflow: hidden`, centred by flex, so a glyph can never touch or exceed its
-circle. Hover lifts the button onto a gold ring; focus draws the emerald ring.
-AR/EN `aria-label` + `title` on every button, `mailto:` for email, and
-`target="_blank" rel="noopener noreferrer"` for the two messengers, with
-`contact-email` / `contact-whatsapp` / `contact-telegram` still wired in Umami
-and mirrored to Clarity.
+Every card is the **same structure** — a rounded icon tile, a title and one short
+line — so the three read as a set:
+
+```html
+<a class="contact-card" data-umami-event="contact-email" href="mailto:…">
+  <span class="contact-card-icon contact-card-icon--email" aria-hidden="true"><svg …/></span>
+  <span class="contact-card-text">
+    <span class="contact-card-title">البريد الإلكتروني</span>
+    <span class="contact-card-sub">لأي استفسار أو طلب</span>
+  </span>
+</a>
+```
+
+`.contact-cards` stacks them in the narrow footer column; `.contact-cards--row`
+lays the same cards three-across in the FAQ (one column ≤640 px). Hover lifts a
+card onto a gold border; focus draws the emerald ring.
+
+**Glyphs are inline Font Awesome Free 7.3.1 SVGs** (`viewBox` `0 0 512 512` /
+`0 0 448 512`), so the official artwork ships with the page: no extra stylesheet,
+no webfont, no third-party request, and nothing to block rendering. They are
+sized by **height** (`17px`, `19px` in the row) and allowed to take their natural
+width, because the three Font Awesome canvases differ (448 / 496 / 512 wide) —
+that is what makes them optically equal; a fixed square box would make WhatsApp
+look smaller than Telegram.
+
+**Accessibility:** the icon tile is `aria-hidden`, so each link's accessible name
+is its **visible title** — no `aria-label` overriding the visible text (WCAG
+2.5.3). `mailto:` for email, `target="_blank" rel="noopener noreferrer"` for the
+two messengers, and `contact-email` / `contact-whatsapp` / `contact-telegram`
+still fire in Umami and mirror to Clarity.
+
+> **Attribution:** icons are **Font Awesome Free** by Fonticons, Inc.
+> (<https://fontawesome.com>, free licence: icons **CC BY 4.0**, fonts SIL OFL
+> 1.1, code MIT). The WhatsApp and Telegram marks are trademarks of their
+> owners and are used only to identify those services (nominative use), exactly
+> like the self-hosted APKPure / Uptodown logos.
 
 To seed the file by hand (e.g. after adding a release), run the tool locally and
 commit `data/download-stats.json`, or trigger the workflow from
