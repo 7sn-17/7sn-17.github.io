@@ -263,10 +263,10 @@ of identical circular icon buttons — never raw text.
         <h2 id="footer-contact">تواصل</h2>        <!-- /en/: Contact -->
         <p class="footer-note">لأي سؤال أو ملاحظة، تواصل معنا مباشرةً.</p>
         <div class="contact-icons">
-          <!-- one monochrome stroke set, 21px inside a 44–48px circle -->
-          <a class="contact-icon" href="mailto:hasantaha5689@gmail.com" aria-label="البريد الإلكتروني" title="البريد الإلكتروني">…mail…</a>
-          <a class="contact-icon" href="https://wa.me/963984623461" target="_blank" rel="noopener noreferrer" aria-label="تواصل عبر واتساب" title="واتساب">…message-circle…</a>
-          <a class="contact-icon" href="https://t.me/DOVx3" target="_blank" rel="noopener noreferrer" aria-label="تيليجرام" title="تيليجرام">…send…</a>
+          <!-- official brand marks: solid white glyph on the brand's own circle -->
+          <a class="contact-icon contact-icon--email" href="mailto:hasantaha5689@gmail.com" aria-label="البريد الإلكتروني" title="البريد الإلكتروني">…mail…</a>
+          <a class="contact-icon contact-icon--whatsapp" href="https://wa.me/963984623461" target="_blank" rel="noopener noreferrer" aria-label="تواصل عبر واتساب" title="واتساب">…phone…</a>
+          <a class="contact-icon contact-icon--telegram" href="https://t.me/DOVx3" target="_blank" rel="noopener noreferrer" aria-label="تيليجرام" title="تيليجرام">…send…</a>
         </div>
       </div>
     </div>
@@ -306,13 +306,18 @@ of identical circular icon buttons — never raw text.
 - **bell** `<path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>`
 - **smartphone** `<rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M11 18.5h2"/>`
 - **check** `<path d="M4 12l5 5L20 6"/>`
-- **mail** `<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>`
-- **message-circle (WhatsApp)** `<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>`
-- **send (Telegram)** `<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>`
-  > The three contact icons are one **monochrome stroke** set at one size
-  > (21px) inside identical 44–48px circles. Never use the filled WhatsApp /
-  > Telegram brand disks: at icon size they read as heavy solid circles and
-  > clash with the outline style used everywhere else.
+- **mail (filled)** `<path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>`
+- **phone (filled, WhatsApp)** `<path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>`
+- **send (filled, Telegram)** `<path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>`
+  > The three contact marks are one **filled** icon family at one optical size
+  > (22px) with `fill="currentColor"` → solid white, inside identical 48px
+  > (mobile) / 44px (desktop) circles with `border-radius: 50%` and
+  > `overflow: hidden`. The **button** carries the brand colour (email emerald
+  > `#0e5a4f`, WhatsApp `#25D366`, Telegram `#2AABEE`), which is exactly how the
+  > official WhatsApp / Telegram marks are built — never draw the mark's own
+  > filled circle inside the button, and never mix a filled disk with outline
+  > glyphs.
+- **refresh-cw** `<path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/>` (the stats refresh control)
 - **arrow** (use `→`; in RTL it mirrors automatically) — prefer an SVG `<path d="M5 12h14M13 6l6 6-6 6"/>` for the CTA.
 
 ## Page ownership & requirements
@@ -498,11 +503,37 @@ entries; correct absolute URLs, no trailing-slash surprises.
   for depth, distinct stat cards (2×2 mobile / 4-up desktop) with BiDi-safe
   values, and a quieter ghost-outline 32-bit CTA (44px) so gold clearly leads.
 - **Download mirror**: the hero no longer calls the GitHub API. A new
-  `.github/workflows/update-download-stats.yml` (every 3 h + manual + optional
+  `.github/workflows/update-download-stats.yml` (every 30 min + manual + optional
   `repository_dispatch`) runs `tool/build_download_stats.mjs`, which sums
   `download_count` for `Khatwa.apk` + `Khatwa-armeabi-v7a.apk` across non-draft
   releases (excluding `update.json`, `*.fptc`, `patch.json`, `baselines.tar.gz`)
-  into `updates/download-stats.json`. `updated_at` only moves when the numbers
+  into `data/download-stats.json`. `updated_at` only moves when the numbers
   change, so a no-op run commits nothing. `site.js` fetches that file with
   `cache: "no-cache"`, paints from `localStorage` first and revalidates at most
   every 30 min, falling back to the static values — never an invented number.
+
+## Iteration 7 — official contact marks + a counter that keeps up (applied)
+
+- **Contact marks are official again.** The outline set of iteration 6 lost the
+  brand signal, so the three buttons now carry the marks the services actually
+  use: a solid white glyph on the brand's own circle — email emerald `#0e5a4f`,
+  WhatsApp `#25D366`, Telegram `#2AABEE`. All three come from one **filled**
+  24×24 family at 22px inside identical 48px (mobile) / 44px (desktop) circles
+  (`border-radius: 50%`, `overflow: hidden`, flex-centred), so nothing can touch
+  or exceed the circle — the WhatsApp overflow is gone with it. Hover lifts the
+  button onto a gold ring; focus draws the emerald ring; `aria-label`/`title`,
+  `mailto:`, `_blank` + `noopener noreferrer` and the Umami/Clarity events are
+  unchanged.
+- **The counter keeps up.** The workflow now runs **every 30 minutes**
+  (`*/30 * * * *`) instead of every three hours, also on a human push to `main`
+  (a job-level `if` skips the bot's own commit, so a push trigger can never
+  loop) and on the optional `release` dispatch. `[skip ci]` is deliberately
+  **not** used: it can suppress the Pages deployment for the very commit that
+  publishes the new numbers.
+- **The file moved to `data/download-stats.json`** (was `updates/`), and the
+  page adds a **manual refresh control** at the end of the
+  «آخر تحديث للعداد» / "Counter last updated" line — it forces a fetch past the
+  TTL, spins while it works, re-enables after, and tints warm if the fetch
+  failed. The cache key is `khatwa-stats-v2` with a **15-minute** revalidation
+  window, and a `304` counts as success. The control is hidden without JS, so it
+  is never dead.

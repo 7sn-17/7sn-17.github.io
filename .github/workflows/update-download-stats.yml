@@ -1,4 +1,4 @@
-# Keeps `updates/download-stats.json` fresh — the small, same-origin mirror the
+# Keeps `data/download-stats.json` fresh — the small, same-origin mirror the
 # landing page reads instead of calling the GitHub API from the visitor's
 # browser. GitHub's API is rate-limited (60/h per IP) and slow; a committed JSON
 # served by Pages is neither.
@@ -6,18 +6,24 @@
 # Only the two installable APKs are counted (Khatwa.apk, Khatwa-armeabi-v7a.apk).
 # update.json, *.fptc hotfixes, patch.json, baselines.tar.gz and the source
 # archives are deliberately excluded — the figure is app installs, not hotfixes.
-# The rules live in tool/build_download_stats.mjs.
+# The rules live in tool/build_download_stats.mjs, which paginates the releases
+# with `gh api` authenticated by GITHUB_TOKEN (no rate-limit ceiling).
 #
 # A run that finds nothing new writes a byte-identical file, so the commit step
-# is skipped: no three-hourly commit noise.
+# is skipped: no commit noise, and no self-triggering loop.
 name: Download stats
 
 on:
   schedule:
-    - cron: "0 */3 * * *"
+    # The counter is a nice-to-have, so half-hourly is plenty and stays cheap.
+    - cron: "*/30 * * * *"
   workflow_dispatch:
+  # Refresh as soon as a real commit lands (the bot's own commits are skipped
+  # below, so this can never loop).
+  push:
+    branches: [main]
   # Optional: the app repo can POST a `release` dispatch after publishing, so
-  # the counters move within seconds instead of up to three hours.
+  # the counters move within seconds instead of up to half an hour.
   repository_dispatch:
     types: [release]
 
@@ -31,10 +37,13 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-24.04
+    # Never re-run for the bot's own commit, or a push-triggered run could
+    # cascade. (Scheduled and dispatched runs are unaffected.)
+    if: github.event_name != 'push' || github.actor != 'github-actions[bot]'
     steps:
       - uses: actions/checkout@v7
 
-      - name: Rebuild updates/download-stats.json
+      - name: Rebuild data/download-stats.json
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -42,16 +51,19 @@ jobs:
 
       - name: Verify the mirror is valid JSON
         run: |
-          node -e "const s=require('./updates/download-stats.json');if(typeof s.total_downloads!=='number'||!s.latest)process.exit(1);console.log('total_downloads='+s.total_downloads+' updated_at='+s.updated_at)"
+          node -e "const s=require('./data/download-stats.json');if(typeof s.total_downloads!=='number'||!s.latest)process.exit(1);console.log('total_downloads='+s.total_downloads+' updated_at='+s.updated_at)"
 
       - name: Commit when the counters moved
         run: |
-          if git diff --quiet -- updates/download-stats.json; then
+          if git diff --quiet -- data/download-stats.json; then
             echo "No change — nothing to commit."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add updates/download-stats.json
-          git commit -m "chore(stats): refresh download counters [skip ci]"
+          git add data/download-stats.json
+          # Deliberately no `[skip ci]`: it can suppress the Pages deployment
+          # for the very commit that publishes the new numbers. The job-level
+          # `if` above is what stops a loop.
+          git commit -m "chore(stats): refresh download counters"
           git push

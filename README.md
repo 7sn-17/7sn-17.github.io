@@ -28,7 +28,7 @@ published with **GitHub Pages** straight from this repository (no build step).
 │   ├── index.html
 │   ├── privacy.html
 │   └── terms.html
-├── updates/
+├── data/
 │   └── download-stats.json # mirrored release counters (read by the hero, no API)
 ├── assets/
 │   ├── css/site.css      # the design system (tokens from the app)
@@ -39,7 +39,7 @@ published with **GitHub Pages** straight from this repository (no build step).
 │       ├── stores/       # official APKPure & Uptodown logos (self-hosted)
 │       └── showcase/     # App-tour gallery: 7 cards + wide banner (WebP + JPG)
 ├── .github/workflows/
-│   └── update-download-stats.yml # rebuilds updates/download-stats.json every 3 h
+│   └── update-download-stats.yml # rebuilds data/download-stats.json every 30 min
 └── tool/
     ├── make_assets.mjs   # regenerates the icons/favicon (not the OG image)
     ├── optimize_showcase.mjs # resizes the App-tour art (WebP + JPG, dev-only deps)
@@ -54,8 +54,8 @@ published with **GitHub Pages** straight from this repository (no build step).
   (64-bit `Khatwa.apk` / 32-bit `Khatwa-armeabi-v7a.apk`) and an honest stats
   strip: latest version, APK size, total downloads and Android compatibility.
 - The stats (latest version, APK sizes, total downloads) come from a
-  **same-origin mirror** — `updates/download-stats.json`, rebuilt every three
-  hours by a GitHub Actions workflow — never from the GitHub API in the browser.
+  **same-origin mirror** — `data/download-stats.json`, rebuilt every 30
+  minutes by a GitHub Actions workflow — never from the GitHub API in the browser.
   See *Download statistics mirror* below.
 - Glass sticky header with scroll-shrink and a **centred pill nav** on desktop.
   The brand is an icon tile + the Arabic wordmark over a small Latin one; the
@@ -147,14 +147,15 @@ The hero's stats — latest version, both APK sizes and «إجمالي التح�
 "Total downloads" — are **never read from the GitHub API in the visitor's
 browser**. GitHub's API is rate-limited (60 requests/hour per IP) and adds a slow
 extra round trip; the numbers instead live in one small, committed,
-same-origin file: **`updates/download-stats.json`**.
+same-origin file: **`data/download-stats.json`**.
 
 ### How it is rebuilt (GitHub Actions)
 
-`.github/workflows/update-download-stats.yml` runs **every three hours**
-(`0 */3 * * *`), on demand (`workflow_dispatch`), and — optionally — on a
-`release` `repository_dispatch` the app repo can fire after publishing, so the
-counters move within seconds rather than up to three hours.
+`.github/workflows/update-download-stats.yml` runs **every 30 minutes**
+(`*/30 * * * *`), on every human push to `main`, on demand
+(`workflow_dispatch`), and — optionally — on a `release` `repository_dispatch`
+the app repo can fire after publishing, so the counters move within seconds
+rather than up to half an hour.
 
 ```bash
 node tool/build_download_stats.mjs            # what CI runs (needs gh + GH_TOKEN)
@@ -209,21 +210,46 @@ no three-hourly commit noise.
 
 In `assets/js/site.js`:
 
-- one `fetch("/updates/download-stats.json", { cache: "no-cache" })` — the
+- one `fetch("/data/download-stats.json", { cache: "no-cache" })` — the
   absolute path works from `/` **and** `/en/` (Pages answers `304` when the file
   has not changed);
-- the parsed document is kept in `localStorage` (`khatwa-stats-v1`), so a repeat
+- the parsed document is kept in `localStorage` (`khatwa-stats-v2`), so a repeat
   visit **paints instantly** and only revalidates in the background, at most once
-  every **30 minutes**;
+  every **15 minutes** (a `304` counts as success — the numbers simply have not
+  moved);
 - if the file cannot be read **and** there is no cache, the static values in the
   HTML stand and downloads stays an honest **«—»** — a number is never invented;
 - a muted line under the stats reads «آخر تحديث للعداد: …» / "Counter last
   updated: …", localized (`ar-u-nu-latn` / `en-GB`) from `updated_at`, with a
   `title` noting it refreshes automatically. Its height is reserved, so filling
-  it in costs **zero layout shift**.
+  it in costs **zero layout shift**;
+- **a small refresh control** sits at the end of that line. Pressing it forces a
+  fresh fetch (bypassing the TTL), spins while it works and re-enables after —
+  a brief warm tint means the fetch failed. It is hidden without JavaScript, so
+  it is never a dead control.
+
+## Contact icons
+
+The footer (all seven pages) and the landing FAQ render contact as a row of
+**official brand marks**, never raw text:
+
+| Service | Button | Glyph |
+| --- | --- | --- |
+| Email | brand emerald `#0e5a4f` | solid white envelope |
+| WhatsApp | `#25D366` | solid white handset |
+| Telegram | `#2AABEE` | solid white paper plane |
+
+All three use one filled 24×24 icon family at **22px** inside an identical
+**48px (mobile) / 44px (desktop)** circle — `border-radius: 50%`,
+`overflow: hidden`, centred by flex, so a glyph can never touch or exceed its
+circle. Hover lifts the button onto a gold ring; focus draws the emerald ring.
+AR/EN `aria-label` + `title` on every button, `mailto:` for email, and
+`target="_blank" rel="noopener noreferrer"` for the two messengers, with
+`contact-email` / `contact-whatsapp` / `contact-telegram` still wired in Umami
+and mirrored to Clarity.
 
 To seed the file by hand (e.g. after adding a release), run the tool locally and
-commit `updates/download-stats.json`, or trigger the workflow from
+commit `data/download-stats.json`, or trigger the workflow from
 **Actions → Download stats → Run workflow**.
 
 ## Store badges (coming soon)
@@ -402,7 +428,7 @@ dependency. To preview locally, serve the folder over HTTP
 ```bash
 node tool/make_assets.mjs   # icons + favicon (the OG image is NOT generated)
 node tool/stamp_assets.mjs  # re-hash the CSS/JS cache-busters
-node tool/build_download_stats.mjs  # rebuild updates/download-stats.json
+node tool/build_download_stats.mjs  # rebuild data/download-stats.json
 ```
 
 The design tokens in `assets/css/site.css` are transcribed from the app's

@@ -35,7 +35,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="../assets/css/site.css?v=76a1d9ab55">
+<link rel="stylesheet" href="../assets/css/site.css?v=86d3771fcc">
 <script>
 (function(){var d=document.documentElement;d.classList.add('js');try{var t=localStorage.getItem('khatwa-theme');if(t!=='light'&&t!=='dark'){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}d.setAttribute('data-theme',t);}catch(e){}})();window.setTimeout(function(){if(!window.__khatwaReady){document.documentElement.classList.remove('js');}},1500);
 </script>
@@ -113,7 +113,12 @@
         <li><span class="stat-value" data-stat="downloads" title="Total app downloads (64-bit + 32-bit) across all releases">—</span><span class="stat-label">Total downloads</span></li>
         <li><span class="stat-value">Android 7.0+</span><span class="stat-label">Compatibility</span></li>
       </ul>
-      <p class="hero-stats-note" title="Refreshed automatically every few hours">Counter last updated: <span data-stat-updated>—</span></p>
+      <p class="hero-stats-note">
+        <span title="Refreshed automatically every few hours">Counter last updated: <span data-stat-updated>—</span></span>
+        <button type="button" class="stats-refresh" data-stat-refresh aria-label="Refresh the download counter" title="Refresh now">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>
+        </button>
+      </p>
       <div class="hero-trust">
         <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12l5 5L20 6"/></svg>Free</span>
         <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12l5 5L20 6"/></svg>No ads</span>
@@ -364,14 +369,14 @@
         <h2 id="faq-title">Questions we often hear</h2>
         <p>Still have a question? Get in touch and we will be glad to help.</p>
         <div class="contact-icons">
-          <a class="contact-icon" data-umami-event-lang="en" data-umami-event="contact-email" href="mailto:hasantaha5689@gmail.com" aria-label="Email" title="Email">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+          <a class="contact-icon contact-icon--email" data-umami-event-lang="en" data-umami-event="contact-email" href="mailto:hasantaha5689@gmail.com" aria-label="Email" title="Email">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
           </a>
-          <a class="contact-icon" data-umami-event-lang="en" data-umami-event="contact-whatsapp" href="https://wa.me/963984623461" target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp" title="WhatsApp">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+          <a class="contact-icon contact-icon--whatsapp" data-umami-event-lang="en" data-umami-event="contact-whatsapp" href="https://wa.me/963984623461" target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp" title="WhatsApp">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
           </a>
-          <a class="contact-icon" data-umami-event-lang="en" data-umami-event="contact-telegram" href="https://t.me/DOVx3" target="_blank" rel="noopener noreferrer" aria-label="Telegram" title="Telegram">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+          <a class="contact-icon contact-icon--telegram" data-umami-event-lang="en" data-umami-event="contact-telegram" href="https://t.me/DOVx3" target="_blank" rel="noopener noreferrer" aria-label="Telegram" title="Telegram">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
           </a>
         </div>
       </div>
@@ -435,14 +440,14 @@
         <h2 id="footer-contact">Contact</h2>
         <p class="footer-note">For any question or feedback, get in touch.</p>
         <div class="contact-icons">
-          <a class="contact-icon" data-umami-event-lang="en" data-umami-event="contact-email" href="mailto:hasantaha5689@gmail.com" aria-label="Email" title="Email">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+          <a class="contact-icon contact-icon--email" data-umami-event-lang="en" data-umami-event="contact-email" href="mailto:hasantaha5689@gmail.com" aria-label="Email" title="Email">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
           </a>
-          <a class="contact-icon" data-umami-event-lang="en" data-umami-event="contact-whatsapp" href="https://wa.me/963984623461" target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp" title="WhatsApp">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+          <a class="contact-icon contact-icon--whatsapp" data-umami-event-lang="en" data-umami-event="contact-whatsapp" href="https://wa.me/963984623461" target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp" title="WhatsApp">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
           </a>
-          <a class="contact-icon" data-umami-event-lang="en" data-umami-event="contact-telegram" href="https://t.me/DOVx3" target="_blank" rel="noopener noreferrer" aria-label="Telegram" title="Telegram">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+          <a class="contact-icon contact-icon--telegram" data-umami-event-lang="en" data-umami-event="contact-telegram" href="https://t.me/DOVx3" target="_blank" rel="noopener noreferrer" aria-label="Telegram" title="Telegram">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
           </a>
         </div>
       </div>
@@ -479,7 +484,7 @@
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg>
   </button>
 </div>
-<script src="../assets/js/site.js?v=1edfc0c32d" defer></script>
+<script src="../assets/js/site.js?v=066c959f54" defer></script>
 <script defer src="https://cloud.umami.is/script.js" data-website-id="656e3f40-df70-45b8-b2e8-3d13e5a94e90"></script>
 <script src="../assets/js/analytics.js?v=9f768e6b68" defer></script>
 <script src="../assets/js/clarity-tags.js?v=d4d0136405" defer></script>

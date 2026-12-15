@@ -188,22 +188,25 @@
   }
 
   /* ----------------------- release statistics mirror -------------------- */
-  // The counters live in `updates/download-stats.json`, rebuilt every few hours
+  // The counters live in `data/download-stats.json`, rebuilt every half hour
   // by .github/workflows/update-download-stats.yml. One small same-origin file
   // is instant and unmetered, where calling the GitHub API from the browser was
   // slow and rate-limited (60/h). The last good copy is kept in localStorage so
   // a repeat visit paints immediately, then revalidates quietly behind it. A
   // value the mirror does not carry is never invented — the static fallback in
   // the HTML simply stands.
-  var STATS_URL = "/updates/download-stats.json";
-  var STATS_KEY = "khatwa-stats-v1";
-  var STATS_TTL = 30 * 60 * 1000; // revalidate at most every 30 minutes
+  var STATS_URL = "/data/download-stats.json";
+  var STATS_KEY = "khatwa-stats-v2";
+  var STATS_TTL = 15 * 60 * 1000; // revalidate at most every 15 minutes
   var LOCALE = root.lang === "ar" ? "ar-u-nu-latn" : "en-GB";
   // The figure is GitHub's own download_count, summed over every release for
   // the two installers only (Khatwa.apk, Khatwa-armeabi-v7a.apk). OTA .fptc
   // patches and update.json are deliberately excluded: it counts app installs,
   // not hotfixes.
-  try { localStorage.removeItem("khatwa-gh-stats-v3"); } catch (e) {}
+  try {
+    localStorage.removeItem("khatwa-gh-stats-v3");
+    localStorage.removeItem("khatwa-stats-v1");
+  } catch (e) {}
 
   function readStatsCache() {
     try {
@@ -250,26 +253,58 @@
       if (when) u.textContent = when;
     }
   }
-  function loadStats() {
+  function loadStats(force, done) {
     var cached = readStatsCache();
     if (cached) applyStats(cached.data);
-    if (cached && Date.now() - cached.at < STATS_TTL) return;
-    if (!window.fetch) return;
+    // Inside the TTL the cached copy is fresh enough — unless the visitor asked.
+    if (!force && cached && Date.now() - cached.at < STATS_TTL) {
+      if (done) done(true);
+      return;
+    }
+    if (!window.fetch) {
+      if (done) done(false);
+      return;
+    }
     fetch(STATS_URL, { cache: "no-cache" })
       .then(function (res) {
+        // 304: the mirror has not moved, so what we already show still stands.
+        if (res.status === 304) return null;
         if (!res.ok) throw new Error("http " + res.status);
         return res.json();
       })
       .then(function (data) {
-        if (!data || typeof data.total_downloads !== "number") return;
+        if (!data) { if (done) done(true); return; }
+        if (typeof data.total_downloads !== "number") throw new Error("bad payload");
         writeStatsCache(data);
         applyStats(data);
+        if (done) done(true);
       })
       .catch(function () {
         // Offline or blocked: the cached copy, or the static fallback, stands.
+        if (done) done(false);
       });
   }
   if (document.querySelector("[data-stat]")) loadStats();
+
+  // A small manual refresh. The workflow only mirrors the counters every half
+  // hour, so a visitor watching the number can pull it forward themselves.
+  var refreshBtn = document.querySelector("[data-stat-refresh]");
+  if (refreshBtn) {
+    refreshBtn.addEventListener("click", function () {
+      if (refreshBtn.disabled) return;
+      refreshBtn.disabled = true;
+      refreshBtn.classList.add("is-busy");
+      refreshBtn.classList.remove("is-error");
+      loadStats(true, function (ok) {
+        refreshBtn.classList.remove("is-busy");
+        refreshBtn.disabled = false;
+        if (ok) return;
+        // Say "couldn't" without a word of copy: a brief warm tint.
+        refreshBtn.classList.add("is-error");
+        window.setTimeout(function () { refreshBtn.classList.remove("is-error"); }, 1400);
+      });
+    });
+  }
 
   /* --------------------------- app tour (showcase) ---------------------- */
   // Every card is a plain link to the full-size artwork, so the gallery works

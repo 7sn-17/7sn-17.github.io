@@ -1,4 +1,4 @@
-// Builds `updates/download-stats.json` — the small, same-origin mirror of the
+// Builds `data/download-stats.json` — the small, same-origin mirror of the
 // public download counters for the Khatwa Android releases.
 //
 //   node tool/build_download_stats.mjs                     # live (needs gh + GH_TOKEN)
@@ -28,7 +28,7 @@ import { fileURLToPath } from "node:url";
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "..");
 const SOURCE = "7sn-17/khatwa";
-const DEFAULT_OUT = path.join(ROOT, "updates", "download-stats.json");
+const DEFAULT_OUT = path.join(ROOT, "data", "download-stats.json");
 
 const APKS = {
   "Khatwa.apk": "arm64-v8a",

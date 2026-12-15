@@ -715,14 +715,72 @@ section {
 }
 
 /* How fresh the counter is — one muted line whose height is reserved, so
-   filling in the timestamp never shifts the layout. */
+   filling in the timestamp never shifts the layout. The refresh control is a
+   JS-only affordance, so it is hidden when the script never runs. */
 .hero-stats-note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   min-height: 1.15em;
   margin-top: -8px;
   font-size: 0.76rem;
   font-weight: 500;
   color: var(--on-hero-muted);
-  opacity: 0.85;
+  opacity: 0.9;
+}
+
+.stats-refresh {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  color: inherit;
+  cursor: pointer;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+
+.js .stats-refresh {
+  display: inline-flex;
+}
+
+.stats-refresh svg {
+  display: block;
+  width: 15px;
+  height: 15px;
+}
+
+.stats-refresh:hover {
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+
+.stats-refresh:focus-visible {
+  outline: 2px solid var(--gold2);
+  outline-offset: 2px;
+}
+
+.stats-refresh.is-busy {
+  cursor: progress;
+}
+
+.stats-refresh.is-busy svg {
+  animation: statsSpin 720ms linear infinite;
+}
+
+.stats-refresh.is-error {
+  color: #ffc2b6;
+}
+
+@keyframes statsSpin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .hero-trust {
@@ -1321,27 +1379,40 @@ section {
   justify-content: center;
   width: 48px;
   height: 48px;
+  padding: 0;
+  border: 0;
   border-radius: 50%;
-  border: 1px solid color-mix(in srgb, var(--muted) 28%, var(--line));
-  background: var(--card);
-  color: var(--muted-strong);
-  transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease),
-    background var(--dur) var(--ease), box-shadow var(--dur) var(--ease),
-    transform var(--dur) var(--ease);
+  overflow: hidden;
+  color: #fff;
+  background: #0e5a4f;
+  transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+
+/* Official brand colours. The glyph is always solid white (currentColor), so
+   the three marks share one optical size and one visual weight. */
+.contact-icon--email {
+  background: #0e5a4f;
+}
+
+.contact-icon--whatsapp {
+  background: #25d366;
+}
+
+.contact-icon--telegram {
+  background: #2aabee;
 }
 
 .contact-icon svg {
   display: block;
-  width: 21px;
-  height: 21px;
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
 }
 
 .contact-icon:hover {
   transform: translateY(-2px);
-  color: var(--gold-text);
-  background: var(--gold-soft);
-  border-color: color-mix(in srgb, var(--gold) 55%, transparent);
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 50%, transparent),
+    var(--shadow-sm);
 }
 
 .contact-icon:focus-visible {
