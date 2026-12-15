@@ -1334,7 +1334,11 @@ section {
   gap: 10px;
 }
 
-.footer-col a {
+/* Scoped to the link lists on purpose. The contact icons are also <a> in this
+   column, and a bare `.footer-col a` rule bled into them: `display: inline-block`
+   killed the circle's flex centring (the glyph landed in a corner) and
+   `border-radius: 4px` turned the tile into a square. Keep this on `ul a`. */
+.footer-col ul a {
   display: inline-block;
   color: var(--ink);
   font-size: 0.95rem;
@@ -1344,14 +1348,14 @@ section {
   transition: color var(--dur) var(--ease);
 }
 
-.footer-col a:hover,
-.footer-col a:focus-visible {
+.footer-col ul a:hover,
+.footer-col ul a:focus-visible {
   color: var(--pri);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
-.footer-col a:focus-visible {
+.footer-col ul a:focus-visible {
   outline: 2px solid var(--pri);
   outline-offset: 3px;
 }
@@ -1366,7 +1370,11 @@ section {
   gap: 10px;
 }
 
-.contact-icon {
+/* Scoped under `.contact-icons` so no generic link rule can outrank it — a bare
+   `.footer-col a` once did, turning these tiles into squares with the glyph in
+   a corner. Specificity here is (0,2,0), the modifiers below are siblings and
+   come later, so a brand colour still wins on the tie. */
+.contact-icons .contact-icon {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1381,15 +1389,15 @@ section {
   transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
 }
 
-.contact-icon--email {
+.contact-icons .contact-icon--email {
   background: #0e5a4f;
 }
 
-.contact-icon--whatsapp {
+.contact-icons .contact-icon--whatsapp {
   background: #25d366;
 }
 
-.contact-icon--telegram {
+.contact-icons .contact-icon--telegram {
   background: #2aabee;
 }
 
@@ -1398,7 +1406,7 @@ section {
    avoided deliberately: an inline SVG without width/height attributes has no
    reliable intrinsic width in every engine, which is how a glyph ends up off
    centre (or apparently outside) its tile. */
-.contact-icon svg {
+.contact-icons .contact-icon svg {
   display: block;
   flex: none;
   width: 20px;
@@ -1406,13 +1414,13 @@ section {
   fill: currentColor;
 }
 
-.contact-icon:hover {
+.contact-icons .contact-icon:hover {
   transform: translateY(-2px);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 50%, transparent),
     var(--shadow-sm);
 }
 
-.contact-icon:focus-visible {
+.contact-icons .contact-icon:focus-visible {
   outline: 2px solid var(--pri);
   outline-offset: 3px;
 }
