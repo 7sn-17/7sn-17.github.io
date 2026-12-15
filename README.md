@@ -157,6 +157,16 @@ same-origin file: **`data/download-stats.json`**.
 the app repo can fire after publishing, so the counters move within seconds
 rather than up to half an hour.
 
+> **Two deliberate choices.** The job carries
+> `if: github.event_name != 'push' || github.actor != 'github-actions[bot]'` so
+> the bot's own commit can never re-trigger it — that is what makes the `push`
+> trigger safe rather than a loop. And the commit message is **not** marked
+> `[skip ci]`: the repository's Pages deployment runs as a workflow
+> (`pages-build-deployment`), so `[skip ci]` can suppress the very deploy that
+> publishes the new numbers. Note also that the first push which *introduces*
+> the `push:` trigger does not fire it — GitHub evaluates it from the next push
+> onwards, which is why a manual run is worth doing right after this lands.
+
 ```bash
 node tool/build_download_stats.mjs            # what CI runs (needs gh + GH_TOKEN)
 node tool/build_download_stats.mjs --stdout   # print instead of writing
