@@ -714,6 +714,17 @@ section {
   color: var(--on-hero-muted);
 }
 
+/* How fresh the counter is — one muted line whose height is reserved, so
+   filling in the timestamp never shifts the layout. */
+.hero-stats-note {
+  min-height: 1.15em;
+  margin-top: -8px;
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: var(--on-hero-muted);
+  opacity: 0.85;
+}
+
 .hero-trust {
   display: flex;
   flex-wrap: wrap;
@@ -762,6 +773,7 @@ section {
 .js .hero-inner > *:nth-child(3) { animation-delay: 0.12s; }
 .js .hero-inner > *:nth-child(4) { animation-delay: 0.18s; }
 .js .hero-inner > *:nth-child(5) { animation-delay: 0.24s; }
+.js .hero-inner > *:nth-child(6) { animation-delay: 0.3s; }
 
 @media (prefers-reduced-motion: reduce) {
   .js .hero-inner > * {

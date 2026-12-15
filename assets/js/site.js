@@ -187,78 +187,86 @@
     }
   }
 
-  /* ------------------------ live release statistics --------------------- */
-  // Progressive enhancement: the HTML already shows honest static fallbacks.
-  // We only ever replace a value with a number the GitHub API actually gave us.
-  var CACHE_KEY = "khatwa-gh-stats-v3";
-  var TTL = 6 * 60 * 60 * 1000; // 6 hours
-  var API = "https://api.github.com/repos/7sn-17/khatwa/releases?per_page=100";
-  // The downloads figure is GitHub's own download_count summed over every
-  // release for the two installers only (Khatwa.apk, Khatwa-armeabi-v7a.apk).
-  // OTA .fptc patches and update.json are deliberately excluded: the number
-  // counts app installs, not hotfixes. A value the API did not give us is
-  // never invented — the static "—" stands.
+  /* ----------------------- release statistics mirror -------------------- */
+  // The counters live in `updates/download-stats.json`, rebuilt every few hours
+  // by .github/workflows/update-download-stats.yml. One small same-origin file
+  // is instant and unmetered, where calling the GitHub API from the browser was
+  // slow and rate-limited (60/h). The last good copy is kept in localStorage so
+  // a repeat visit paints immediately, then revalidates quietly behind it. A
+  // value the mirror does not carry is never invented — the static fallback in
+  // the HTML simply stands.
+  var STATS_URL = "/updates/download-stats.json";
+  var STATS_KEY = "khatwa-stats-v1";
+  var STATS_TTL = 30 * 60 * 1000; // revalidate at most every 30 minutes
+  var LOCALE = root.lang === "ar" ? "ar-u-nu-latn" : "en-GB";
+  // The figure is GitHub's own download_count, summed over every release for
+  // the two installers only (Khatwa.apk, Khatwa-armeabi-v7a.apk). OTA .fptc
+  // patches and update.json are deliberately excluded: it counts app installs,
+  // not hotfixes.
+  try { localStorage.removeItem("khatwa-gh-stats-v3"); } catch (e) {}
 
-  function readCache() {
+  function readStatsCache() {
     try {
-      var raw = localStorage.getItem(CACHE_KEY);
+      var raw = localStorage.getItem(STATS_KEY);
       if (!raw) return null;
       var parsed = JSON.parse(raw);
       if (!parsed || typeof parsed.at !== "number" || !parsed.data) return null;
       return parsed;
     } catch (e) { return null; }
   }
-  function writeCache(data) {
-    try { localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), data: data })); } catch (e) {}
+  function writeStatsCache(data) {
+    try { localStorage.setItem(STATS_KEY, JSON.stringify({ at: Date.now(), data: data })); } catch (e) {}
   }
   function mb(bytes) {
     // Decimal MB, to match how the release sizes are quoted (29.7 / 27.5).
-    return (bytes / 1e6).toFixed(1) + " MB";
+    return (Number(bytes) / 1e6).toFixed(1) + " MB";
+  }
+  function formatStamp(iso) {
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return "";
+    try {
+      return d.toLocaleString(LOCALE, { dateStyle: "medium", timeStyle: "short" });
+    } catch (e) {
+      return d.toISOString().slice(0, 16).replace("T", " ");
+    }
   }
   function applyStats(data) {
+    if (!data) return;
+    var latest = data.latest || {};
+    var assets = latest.assets || {};
     var v = document.querySelector('[data-stat="version"]');
-    if (v && data.version) v.textContent = "v" + data.version;
+    if (v && latest.version) v.textContent = "v" + latest.version;
     var s = document.querySelector('[data-stat="size"]');
-    if (s && data.size64) s.textContent = mb(data.size64);
+    if (s && assets["arm64-v8a"]) s.textContent = mb(assets["arm64-v8a"].size);
     var s32 = document.querySelector('[data-stat="size32"]');
-    if (s32 && data.size32) s32.textContent = mb(data.size32);
+    if (s32 && assets["armeabi-v7a"]) s32.textContent = mb(assets["armeabi-v7a"].size);
     var d = document.querySelector('[data-stat="downloads"]');
-    if (d && typeof data.downloads === "number" && data.downloads > 0) {
-      d.textContent = data.downloads.toLocaleString("en-US");
+    if (d && typeof data.total_downloads === "number" && data.total_downloads > 0) {
+      d.textContent = data.total_downloads.toLocaleString("en-US");
+    }
+    var u = document.querySelector("[data-stat-updated]");
+    if (u && data.updated_at) {
+      var when = formatStamp(data.updated_at);
+      if (when) u.textContent = when;
     }
   }
   function loadStats() {
-    var cached = readCache();
+    var cached = readStatsCache();
     if (cached) applyStats(cached.data);
-    if (cached && Date.now() - cached.at < TTL) return;
+    if (cached && Date.now() - cached.at < STATS_TTL) return;
     if (!window.fetch) return;
-    fetch(API, { headers: { Accept: "application/vnd.github+json" } })
+    fetch(STATS_URL, { cache: "no-cache" })
       .then(function (res) {
         if (!res.ok) throw new Error("http " + res.status);
         return res.json();
       })
-      .then(function (releases) {
-        if (!Array.isArray(releases) || !releases.length) return;
-        var published = releases.filter(function (r) { return !r.draft && !r.prerelease; });
-        var latest = published[0] || releases[0];
-        var apk = (latest.assets || []).filter(function (a) { return a.name === "Khatwa.apk"; })[0];
-        var apk32 = (latest.assets || []).filter(function (a) { return a.name === "Khatwa-armeabi-v7a.apk"; })[0];
-        var downloads = releases.reduce(function (sum, r) {
-          return sum + (r.assets || []).reduce(function (s, a) {
-            return s + ((a.name === "Khatwa.apk" || a.name === "Khatwa-armeabi-v7a.apk") ? (a.download_count || 0) : 0);
-          }, 0);
-        }, 0);
-        var data = {
-          version: latest.tag_name ? String(latest.tag_name).replace(/^v/, "") : null,
-          size64: apk ? apk.size : null,
-          size32: apk32 ? apk32.size : null,
-          downloads: downloads
-        };
-        writeCache(data);
+      .then(function (data) {
+        if (!data || typeof data.total_downloads !== "number") return;
+        writeStatsCache(data);
         applyStats(data);
       })
       .catch(function () {
-        // Rate-limited or offline: keep the static fallbacks, downloads stays "—".
+        // Offline or blocked: the cached copy, or the static fallback, stands.
       });
   }
   if (document.querySelector("[data-stat]")) loadStats();

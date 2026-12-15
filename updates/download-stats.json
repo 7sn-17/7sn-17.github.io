@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "source": "github:7sn-17/khatwa",
+  "updated_at": "2026-12-15T00:15:30Z",
+  "total_downloads": 199,
+  "by_abi": {
+    "arm64-v8a": 183,
+    "armeabi-v7a": 16
+  },
+  "releases": 6,
+  "latest": {
+    "tag_name": "v1.0.4",
+    "version": "1.0.4",
+    "version_code": 11,
+    "published_at": "2026-12-13T22:22:47Z",
+    "assets": {
+      "arm64-v8a": {
+        "name": "Khatwa.apk",
+        "size": 29731642
+      },
+      "armeabi-v7a": {
+        "name": "Khatwa-armeabi-v7a.apk",
+        "size": 27466480
+      }
+    }
+  }
+}

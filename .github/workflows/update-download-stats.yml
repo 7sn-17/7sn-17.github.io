@@ -1,0 +1,57 @@
+# Keeps `updates/download-stats.json` fresh — the small, same-origin mirror the
+# landing page reads instead of calling the GitHub API from the visitor's
+# browser. GitHub's API is rate-limited (60/h per IP) and slow; a committed JSON
+# served by Pages is neither.
+#
+# Only the two installable APKs are counted (Khatwa.apk, Khatwa-armeabi-v7a.apk).
+# update.json, *.fptc hotfixes, patch.json, baselines.tar.gz and the source
+# archives are deliberately excluded — the figure is app installs, not hotfixes.
+# The rules live in tool/build_download_stats.mjs.
+#
+# A run that finds nothing new writes a byte-identical file, so the commit step
+# is skipped: no three-hourly commit noise.
+name: Download stats
+
+on:
+  schedule:
+    - cron: "0 */3 * * *"
+  workflow_dispatch:
+  # Optional: the app repo can POST a `release` dispatch after publishing, so
+  # the counters move within seconds instead of up to three hours.
+  repository_dispatch:
+    types: [release]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: download-stats
+  cancel-in-progress: true
+
+jobs:
+  refresh:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Rebuild updates/download-stats.json
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node tool/build_download_stats.mjs
+
+      - name: Verify the mirror is valid JSON
+        run: |
+          node -e "const s=require('./updates/download-stats.json');if(typeof s.total_downloads!=='number'||!s.latest)process.exit(1);console.log('total_downloads='+s.total_downloads+' updated_at='+s.updated_at)"
+
+      - name: Commit when the counters moved
+        run: |
+          if git diff --quiet -- updates/download-stats.json; then
+            echo "No change — nothing to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add updates/download-stats.json
+          git commit -m "chore(stats): refresh download counters [skip ci]"
+          git push

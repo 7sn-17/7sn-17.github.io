@@ -435,3 +435,38 @@ entries; correct absolute URLs, no trailing-slash surprises.
 - **Also fixed here**: the store cards' `aria-disabled` (deprecated on
   `<article>` in ARIA 1.2) became a `data-disabled` CSS hook — same look and
   behaviour, and `html-validate` is back to **0 errors** on all seven pages.
+
+## Iteration 6 — UI polish + a download-stats mirror (applied)
+
+- **Stores strip**: the footnote is gone (AR/EN); the subtitles are now
+  «متجر أندرويد بديل»/"Alternative Android store" and «متجر عالمي للتطبيقات»/
+  "Global app store"; the disabled card is unmistakable (desaturated tinted
+  surface, dashed edge, greyed icon tile, muted text, `cursor: not-allowed`, no
+  hover lift) while the gold «قريبًا»/"Soon" pill stays at full strength.
+- **Header wordmark**: «خطوة» is now the display face at `clamp(21.4px → 26.2px)`,
+  weight 700, with the Latin lockup balanced beneath; it still fits at 320px
+  (`.brand-en` is hidden ≤420px).
+- **Footer**: rebuilt for hierarchy — gold small-caps **non-clickable** headings
+  (App / Legal / Contact) versus normal-weight ink links with hover/focus
+  underline; a tinted surface; a divider before a small-print bottom bar
+  (© Khatwa · `com.hasan.khatwa` · legal links · the verse).
+- **Contact**: raw identifiers are gone from every non-legal context. A shared
+  `.contact-icons` row (envelope + official WhatsApp/Telegram glyphs, 44px
+  circles, AR/EN `aria-label` + `title`) is used in the footer of all seven
+  pages and in the landing FAQ; the FAQ prose now says «بطلب عبر البريد» /
+  "by an email request". Legal prose keeps its required details, unchanged.
+- **Hero & stats**: the RTL bugs are fixed — every Latin/numeric value and the
+  32-bit specs line are BiDi-isolated (`<bdi dir="ltr">` on the AR pages), so
+  nothing renders as "MB 29.7" or "+Android 7.0". Tightened rhythm, refined icon
+  frame (100px, gold ring + soft glow), a soft top glow and a faint dot lattice
+  for depth, distinct stat cards (2×2 mobile / 4-up desktop) with BiDi-safe
+  values, and a quieter ghost-outline 32-bit CTA (44px) so gold clearly leads.
+- **Download mirror**: the hero no longer calls the GitHub API. A new
+  `.github/workflows/update-download-stats.yml` (every 3 h + manual + optional
+  `repository_dispatch`) runs `tool/build_download_stats.mjs`, which sums
+  `download_count` for `Khatwa.apk` + `Khatwa-armeabi-v7a.apk` across non-draft
+  releases (excluding `update.json`, `*.fptc`, `patch.json`, `baselines.tar.gz`)
+  into `updates/download-stats.json`. `updated_at` only moves when the numbers
+  change, so a no-op run commits nothing. `site.js` fetches that file with
+  `cache: "no-cache"`, paints from `localStorage` first and revalidates at most
+  every 30 min, falling back to the static values — never an invented number.

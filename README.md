@@ -28,17 +28,22 @@ published with **GitHub Pages** straight from this repository (no build step).
 │   ├── index.html
 │   ├── privacy.html
 │   └── terms.html
+├── updates/
+│   └── download-stats.json # mirrored release counters (read by the hero, no API)
 ├── assets/
 │   ├── css/site.css      # the design system (tokens from the app)
-│   ├── js/site.js        # theme + language toggles, live stats, store links
+│   ├── js/site.js        # theme + language toggles, stats mirror, store links
 │   ├── js/analytics.js   # Umami Cloud events (cookieless, no-throw)
 │   ├── js/clarity-tags.js # Microsoft Clarity tags + mirrored events (safe)
 │   └── img/              # coloured icon set (96–512), favicon, og-image.jpg (1200×630)
 │       ├── stores/       # official APKPure & Uptodown logos (self-hosted)
 │       └── showcase/     # App-tour gallery: 7 cards + wide banner (WebP + JPG)
+├── .github/workflows/
+│   └── update-download-stats.yml # rebuilds updates/download-stats.json every 3 h
 └── tool/
     ├── make_assets.mjs   # regenerates the icons/favicon (not the OG image)
     ├── optimize_showcase.mjs # resizes the App-tour art (WebP + JPG, dev-only deps)
+    ├── build_download_stats.mjs # sums the release counters into the mirror above
     ├── stamp_assets.mjs  # content-hashes the CSS/JS links (cache-busting)
     └── check_site.mjs    # link / structure / accessibility sanity check
 ```
@@ -48,9 +53,10 @@ published with **GitHub Pages** straight from this repository (no build step).
 - Premium emerald hero card with the real **coloured** app icon, dual downloads
   (64-bit `Khatwa.apk` / 32-bit `Khatwa-armeabi-v7a.apk`) and an honest stats
   strip: latest version, APK size, total downloads and Android compatibility.
-- The stats are **progressive enhancement**: read once from the GitHub Releases
-  API and cached for 6 hours, with static fallbacks (v1.0.4 · 29.7 MB · —) and
-  no invented numbers when the API is unavailable or rate-limited.
+- The stats (latest version, APK sizes, total downloads) come from a
+  **same-origin mirror** — `updates/download-stats.json`, rebuilt every three
+  hours by a GitHub Actions workflow — never from the GitHub API in the browser.
+  See *Download statistics mirror* below.
 - Glass sticky header with scroll-shrink and a **centred pill nav** on desktop.
   The brand is an icon tile + the Arabic wordmark over a small Latin one; the
   action group is three compact 38px glass controls — language (`EN` / `ع`), the
@@ -134,6 +140,91 @@ then add/update the matching `<li class="tour-item">` in `index.html` **and**
 `en/index.html` — each needs its own `alt` text, and the **dots count must match
 the cards** (one `data-tour-dot` per card; the lightbox counter follows the DOM
 order).
+
+## Download statistics mirror
+
+The hero's stats — latest version, both APK sizes and «إجمالي التحميلات» /
+"Total downloads" — are **never read from the GitHub API in the visitor's
+browser**. GitHub's API is rate-limited (60 requests/hour per IP) and adds a slow
+extra round trip; the numbers instead live in one small, committed,
+same-origin file: **`updates/download-stats.json`**.
+
+### How it is rebuilt (GitHub Actions)
+
+`.github/workflows/update-download-stats.yml` runs **every three hours**
+(`0 */3 * * *`), on demand (`workflow_dispatch`), and — optionally — on a
+`release` `repository_dispatch` the app repo can fire after publishing, so the
+counters move within seconds rather than up to three hours.
+
+```bash
+node tool/build_download_stats.mjs            # what CI runs (needs gh + GH_TOKEN)
+node tool/build_download_stats.mjs --stdout   # print instead of writing
+node tool/build_download_stats.mjs --in releases.json   # offline, from a fixture
+```
+
+`tool/build_download_stats.mjs` paginates the releases with
+`gh api repos/7sn-17/khatwa/releases?per_page=100 --paginate` and sums
+`download_count` for **only the two installers**:
+
+| Asset | Counted as |
+| --- | --- |
+| `Khatwa.apk` | `arm64-v8a` |
+| `Khatwa-armeabi-v7a.apk` | `armeabi-v7a` |
+
+Everything else a release can carry — `update.json`, `*.fptc` OTA hotfixes,
+`patch.json`, `baselines.tar.gz` and GitHub's own source archives — is
+**deliberately excluded**: the figure is app *installs*, not hotfixes. Drafts are
+skipped, and the newest non-prerelease release supplies the `latest` block
+(plus `version_code`, read from that release's `update.json` when it is
+available).
+
+`updated_at` only moves when the numbers actually change, so a run that finds
+nothing new leaves the file **byte-identical** and the commit step is skipped —
+no three-hourly commit noise.
+
+### Schema
+
+```json
+{
+  "schema": 1,
+  "source": "github:7sn-17/khatwa",
+  "updated_at": "2026-12-15T00:15:30Z",
+  "total_downloads": 199,
+  "by_abi": { "arm64-v8a": 183, "armeabi-v7a": 16 },
+  "releases": 6,
+  "latest": {
+    "tag_name": "v1.0.4",
+    "version": "1.0.4",
+    "version_code": 11,
+    "published_at": "2026-12-13T22:22:47Z",
+    "assets": {
+      "arm64-v8a": { "name": "Khatwa.apk", "size": 29731642 },
+      "armeabi-v7a": { "name": "Khatwa-armeabi-v7a.apk", "size": 27466480 }
+    }
+  }
+}
+```
+
+### How the page reads it
+
+In `assets/js/site.js`:
+
+- one `fetch("/updates/download-stats.json", { cache: "no-cache" })` — the
+  absolute path works from `/` **and** `/en/` (Pages answers `304` when the file
+  has not changed);
+- the parsed document is kept in `localStorage` (`khatwa-stats-v1`), so a repeat
+  visit **paints instantly** and only revalidates in the background, at most once
+  every **30 minutes**;
+- if the file cannot be read **and** there is no cache, the static values in the
+  HTML stand and downloads stays an honest **«—»** — a number is never invented;
+- a muted line under the stats reads «آخر تحديث للعداد: …» / "Counter last
+  updated: …", localized (`ar-u-nu-latn` / `en-GB`) from `updated_at`, with a
+  `title` noting it refreshes automatically. Its height is reserved, so filling
+  it in costs **zero layout shift**.
+
+To seed the file by hand (e.g. after adding a release), run the tool locally and
+commit `updates/download-stats.json`, or trigger the workflow from
+**Actions → Download stats → Run workflow**.
 
 ## Store badges (coming soon)
 
@@ -240,8 +331,8 @@ names/values, and favour few, meaningful events over high-frequency ones.
 
 | Event | Where | Properties |
 | --- | --- | --- |
-| `download-64bit` | every `Khatwa.apk` link | `lang`, `placement` (hero \| drawer) |
-| `download-32bit` | every `Khatwa-armeabi-v7a.apk` link | `lang`, `placement` (hero \| drawer) |
+| `download-64bit` | every `Khatwa.apk` link | `lang`, `placement` (hero \| drawer \| footer) |
+| `download-32bit` | every `Khatwa-armeabi-v7a.apk` link | `lang`, `placement` (hero \| drawer \| footer) |
 | `store-apkpure`, `store-uptodown` | the store cards **once live** | `lang` |
 | `lang-switch-ar-en`, `lang-switch-en-ar` | the header language control | `lang` |
 | `nav-features`, `nav-how`, `nav-privacy`, `nav-terms` | header + drawer nav | `lang` |
@@ -310,6 +401,7 @@ dependency. To preview locally, serve the folder over HTTP
 ```bash
 node tool/make_assets.mjs   # icons + favicon (the OG image is NOT generated)
 node tool/stamp_assets.mjs  # re-hash the CSS/JS cache-busters
+node tool/build_download_stats.mjs  # rebuild updates/download-stats.json
 ```
 
 The design tokens in `assets/css/site.css` are transcribed from the app's
