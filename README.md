@@ -163,9 +163,13 @@ rather than up to half an hour.
 > trigger safe rather than a loop. And the commit message is **not** marked
 > `[skip ci]`: the repository's Pages deployment runs as a workflow
 > (`pages-build-deployment`), so `[skip ci]` can suppress the very deploy that
-> publishes the new numbers. Note also that the first push which *introduces*
-> the `push:` trigger does not fire it — GitHub evaluates it from the next push
-> onwards, which is why a manual run is worth doing right after this lands.
+> publishes the new numbers.
+>
+> **Observed:** after the `push:` trigger is first introduced, GitHub's event
+> index can take a push or two before it starts firing for this workflow. If a
+> commit does not refresh the counters, run it once by hand
+> (**Actions → Download stats → Run workflow**) — after that it fires on every
+> push to `main`, verified by a real bot commit (`fb3330f`).
 
 ```bash
 node tool/build_download_stats.mjs            # what CI runs (needs gh + GH_TOKEN)
