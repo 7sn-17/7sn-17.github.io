@@ -15,8 +15,9 @@ name: Download stats
 
 on:
   schedule:
-    # The counter is a nice-to-have, so half-hourly is plenty and stays cheap.
-    - cron: "*/30 * * * *"
+    # Every 10 minutes: the counter is cheap (one JSON file) and GitHub's
+    # scheduler is best-effort, so give it plenty of chances to land.
+    - cron: "*/10 * * * *"
   workflow_dispatch:
   # Refresh as soon as a real commit lands (the bot's own commits are skipped
   # below, so this can never loop).
