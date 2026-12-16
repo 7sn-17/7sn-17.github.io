@@ -35,6 +35,9 @@ contract for every workstream so the pages stay consistent.
 - Source: `https://github.com/7sn-17/khatwa` · Latest release:
   `https://github.com/7sn-17/khatwa/releases/latest`
 - Direct APK: `https://github.com/7sn-17/khatwa/releases/latest/download/Khatwa.apk`
+- Download channel (fallback): **Telegram `https://t.me/khatwa_a`** — the APK is
+  posted to the channel for networks where `github.com` itself is blocked (Syria
+  among them). A **different** address from the owner's contact below.
 - Contact: **email `hasantaha5689@gmail.com`** (primary, used for privacy
   requests and account-deletion requests) · WhatsApp
   `https://wa.me/963984623461` (+963 984 623 461) · Telegram `https://t.me/DOVx3`
@@ -332,9 +335,11 @@ Landing sections, in order (AR and EN identical):
    `.hero-tagline`, a one-sentence `.hero-lead`, a gold primary `.btn-gold` →
    `…/releases/latest/download/Khatwa.apk` (64-bit) and a quieter
    `.btn-soft.btn-stack` → `…/Khatwa-armeabi-v7a.apk` (32-bit, with a BiDi-safe
-   `.btn-hint`), then the `.hero-stats` grid (2×2 mobile / 4-up desktop, every
-   value BiDi-isolated in `<bdi dir="ltr">`), the `.hero-stats-note` freshness
-   line and the `.hero-trust` pills.
+   `.btn-hint`), then a third, always-visible `.btn-ghost` → the Telegram channel
+   `https://t.me/khatwa_a` (the fallback for networks where `github.com` is
+   blocked; never presented as an error), then the `.hero-stats` grid (2×2 mobile
+   / 4-up desktop, every value BiDi-isolated in `<bdi dir="ltr">`), the
+   `.hero-stats-note` freshness line and the `.hero-trust` pills.
    **No link to the source repo — anywhere in the site chrome.**
 2. **Features** (`#features`) — 6 `.card`s with `.tile` icons (book-open, users,
    flame, trophy, book-plus, shield-check): mushaf reader · group wird · streaks
