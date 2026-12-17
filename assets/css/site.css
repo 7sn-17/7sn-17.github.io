@@ -2414,3 +2414,10 @@ body.lb-open {
     word-break: break-all;
   }
 }
+
+/* Coverflow: centre card front, neighbours angled back (JS adds .coverflow) */
+.js .tour-gallery.coverflow .tour-track{overflow:visible;scroll-snap-type:none;justify-content:center;perspective:1200px;padding:10px 0 26px}
+.js .tour-gallery.coverflow .tour-item{flex:0 0 min(300px,62vw);margin-inline:-46px;transition:transform .55s cubic-bezier(.22,.9,.3,1),opacity .55s;transform-style:preserve-3d}
+.js .tour-gallery.coverflow .tour-card{box-shadow:0 18px 44px rgba(0,0,0,.28)}
+.js .tour-gallery.coverflow .tour-controls{display:flex}
+@media (prefers-reduced-motion:reduce){.js .tour-gallery.coverflow .tour-item{transition:none}}
