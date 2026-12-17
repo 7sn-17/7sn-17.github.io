@@ -563,7 +563,7 @@ entries; correct absolute URLs, no trailing-slash surprises.
   5 minutes while open), and a `304` counts as success. The control is hidden
   without JS, so it is never dead.
 
-## Iteration 8 — Font Awesome contact icons, icon-only
+## Iteration 8 — Font Awesome contact icons, icon-only (applied)
 
 **Final state (owner's call): three icon-only buttons in one row, with Font
 Awesome glyphs.** An intermediate version of this iteration rendered each one as
@@ -576,13 +576,28 @@ only text is the accessible name.
   same glyph weight; only the brand colour differs (emerald `#0e5a4f` /
   `#25D366` / `#2AABEE`). Hover lifts onto a gold ring; focus draws the emerald
   ring. The old `.footer-note` line is gone with the cards.
+  > **Cascade trap fixed here.** The buttons are `<a>` inside `.footer-col`, so
+  > the footer's generic `.footer-col a { display: inline-block; color: var(--ink);
+  > border-radius: 4px }` (specificity 0,1,1) outranked `.contact-icon` (0,1,0):
+  > in the communication column the tiles became **squares** with the glyph in a
+  > corner (no flex centring) and dark ink, while the FAQ row looked fine. The fix
+  > is two-fold — the footer's link styling is now scoped to `.footer-col ul a`
+  > (every footer text link lives in a `<ul>`; the icons do not), and the contact
+  > rules are scoped under `.contact-icons` (0,2,0, brand modifiers declared after
+  > so a colour still wins on the tie). The jsdom suite asserts the source stays
+  > that way.
 - **Official Font Awesome Free 7.3.1 glyphs**, inlined from the package's own
   SVGs (`solid/envelope`, `brands/whatsapp`, `brands/telegram`) with their real
   viewBoxes. Inline rather than the CDN stylesheet + webfont: the site has no
   build step, the artwork is three small paths, and shipping a font for three
-  icons would add a render-blocking request for nothing. Sized by **height**
-  (`18px`) because the three canvases are 448/496/512 wide — a square box would
-  shrink WhatsApp next to Telegram.
+  icons would add a render-blocking request for nothing. Each glyph sits in a
+  **fixed 20×20 box** — `width`/`height` attributes on the `<svg>` **and** CSS
+  (`width: 20px; height: 20px; flex: none`) — and the SVG's own
+  `preserveAspectRatio` (`xMidYMid meet`) fits and centres it, so the 448-wide
+  WhatsApp canvas is fitted by height and centred, never stretched.
+  (`width: auto` is banned: an inline SVG with no `width`/`height` attributes has
+  no reliable intrinsic width in every engine, which is how a glyph ends up
+  off-centre inside its tile.)
 - **Accessible name = `aria-label` + `title`.** With no visible text these are
   required (unlike the card version, which relied on its visible title). The
   glyph sits in an `aria-hidden` span so it is never announced. `mailto:`,
@@ -591,3 +606,31 @@ only text is the accessible name.
 - **Licence:** Font Awesome Free (Fonticons, Inc.) — icons CC BY 4.0; the
   WhatsApp/Telegram marks are their owners' trademarks, used only to identify
   the services. Attribution recorded in the README.
+
+## Iteration 9 — the tour art replaced with the owner's final set (applied)
+
+**The owner replaced the App-tour artwork outright.** The gallery keeps its shape
+(a wide banner plus a carousel of finished marketing cards) but the source set is
+now the owner's folder `/storage/emulated/0/Download/img`: **six 1080×1920
+portraits + one 1024×500 feature graphic**, so the carousel went from seven cards
+to **six**.
+
+- **The new set** in narrative order: Today → groups → create → Mushaf tab →
+  Mushaf reader → ranking, then the banner. The «Group look» card
+  (`WA9729`) is gone; the plain mushaf-page card (`WA8038`, Surah Yūsuf) is
+  replaced by the **reader-with-tools** card (`WA0348`, baked heading «مصحف يفهمك
+  ويسمّعك» / «تفسير واستماع ونسخ ومشاركة وعلامة، من نفس الصفحة»); and the wide
+  banner is now the owner's own **1024×500 feature graphic** (`WA1899`) instead of
+  a 1920×1080 export. Slugs are re-assigned in narrative order, so `showcase-04`
+  is now the Mushaf tab and `showcase-06` the ranking; `showcase-07` is gone, and
+  `tool/optimize_showcase.mjs`'s `JOBS` table (and its default `srcDir`) follow.
+- **Never upscale.** The banner's target stays `1600×900` in `JOBS`, but the
+  optimizer's never-upscale clamp keeps the 1024×500 source at its own size — so
+  the `<img width="1024" height="500">` in both pages matches the file exactly,
+  and the tag still can never upscale. Cards are `810×1440` as before.
+- **Everything that counted to seven now counts to six:** the dots row (one
+  `data-tour-dot` per card), the lightbox's `n / 6` counter (it reads the DOM, so
+  no JS changed), the Umami `shot` property (1–6), and the README's tables.
+- **Alts rewritten with the art.** Every card keeps a real AR/EN `alt` describing
+  what the picture shows; the new reader card names the selection bar
+  (استماع / تفسير / نسخ / مشاركة / علامة) and the tafsir sheet.

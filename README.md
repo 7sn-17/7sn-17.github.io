@@ -37,7 +37,7 @@ published with **GitHub Pages** straight from this repository (no build step).
 │   ├── js/clarity-tags.js # Microsoft Clarity tags + mirrored events (safe)
 │   └── img/              # coloured icon set (96–512), favicon, og-image.jpg (1200×630)
 │       ├── stores/       # official APKPure & Uptodown logos (self-hosted)
-│       └── showcase/     # App-tour gallery: 7 cards + wide banner (WebP + JPG)
+│       └── showcase/     # App-tour gallery: 6 cards + wide banner (WebP + JPG)
 ├── .github/workflows/
 │   └── update-download-stats.yml # rebuilds data/download-stats.json every 10 min
 └── tool/
@@ -78,7 +78,7 @@ published with **GitHub Pages** straight from this repository (no build step).
 ## App tour (showcase gallery)
 
 Below the hero and the «قريبًا على» strip the landing page carries a generated
-**App tour**: a wide brand banner and a **carousel of seven app screens**,
+**App tour**: a wide brand banner and a **carousel of six app screens**,
 presented as the finished marketing cards they are — each already carries its own
 background, heading and phone mock-up, so each is framed **once** (never nested
 inside a second phone bezel).
@@ -88,17 +88,18 @@ inside a second phone bezel).
 | 1 | `showcase-01` | Today / wird | وردك اليومي.. مو لحالك بعد اليوم |
 | 2 | `showcase-02` | Groups | اقرأ مع رفقاتك وكملوا سوا |
 | 3 | `showcase-03` | Create group | أنشئ مجموعتك بخطوات بسيطة |
-| 4 | `showcase-04` | Group look | مجموعتك على ذوقك |
-| 5 | `showcase-05` | Mushaf tab | تابع من حيث وقفت |
-| 6 | `showcase-06` | Mushaf reader | المصحف كامل بين إيديك |
-| 7 | `showcase-07` | Ranking | منافسة حلوة بتشجّعك تكمّل |
-| — | `showcase-wide` | Wide brand banner | خطوة صغيرة… تبني عادة عظيمة |
+| 4 | `showcase-04` | Mushaf tab | تابع من حيث وقفت |
+| 5 | `showcase-05` | Mushaf reader (tafsir & reading tools) | مصحف يفهمك ويسمّعك |
+| 6 | `showcase-06` | Ranking | منافسة حلوة بتشجّعك تكمّل |
+| — | `showcase-wide` | Wide brand banner (feature graphic) | خطوة صغيرة… تبني عادة عظيمة |
 
 Every image ships as **WebP (primary) + JPEG (fallback)** through one `<picture>`,
 with `loading="lazy" decoding="async"` and explicit `width`/`height`, so the
-gallery adds **no layout shift**. The seven cards are `810×1440` (downscaled from
-1080×1920 — never upscaled) and the banner is `1600×900`. WebP is **48–97 KB** per
-image and the JPEG fallback **102–180 KB**; the whole folder is ~1.5 MB.
+gallery adds **no layout shift**. The six cards are `810×1440` (downscaled from
+1080×1920 — never upscaled) and the banner is the owner's own `1024×500` feature
+graphic, kept at its own size (a larger target would upscale it, which the
+optimizer refuses). WebP is **48–61 KB** per image and the JPEG fallback
+**82–117 KB**; the whole folder is ~1.1 MB.
 
 ### How it behaves
 
@@ -113,13 +114,13 @@ image and the JPEG fallback **102–180 KB**; the whole folder is ~1.5 MB.
   shown (they are gated on the `.js` class).
 - **Lightbox:** opening a card opens an accessible modal — close on Esc, backdrop
   or the button; `←`/`→` (direction-aware) and prev/next buttons; **swipe** on
-  touch; a `n / 7` counter and a caption taken from the card's own `alt`. It traps
+  touch; a `n / 6` counter and a caption taken from the card's own `alt`. It traps
   focus, returns focus to the card on close and locks the page scroll.
 - **Accessibility:** every image carries a real Arabic/English `alt`, every
   control is a labelled native `<button>`, focus rings stay visible, and the
   lightbox is a labelled `role="dialog" aria-modal="true"`.
 - **Analytics:** opening a card fires Umami **`tour-open`** with a `shot`
-  property (`1`–`7`). Additive only — Umami, Clarity and `analytics.js` are
+  property (`1`–`6`). Additive only — Umami, Clarity and `analytics.js` are
   untouched.
 
 ### Replacing or adding art
@@ -134,7 +135,7 @@ node tool/stamp_assets.mjs                                  # re-hash the CSS/JS
 ```
 
 `tool/optimize_showcase.mjs` only **scales** the source cards (no crop, no
-redraw), writing `showcase-01…07.{webp,jpg}` and `showcase-wide.{webp,jpg}`. To
+redraw), writing `showcase-01…06.{webp,jpg}` and `showcase-wide.{webp,jpg}`. To
 add or reorder a card, edit the `JOBS` table at the top of that file, re-run it,
 then add/update the matching `<li class="tour-item">` in `index.html` **and**
 `en/index.html` — each needs its own `alt` text, and the **dots count must match

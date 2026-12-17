@@ -1,6 +1,6 @@
 // Off-site optimizer for the landing page's App-tour showcase art.
 //
-// The seven portrait cards and the wide banner are finished marketing pieces
+// The six portrait cards and the wide banner are finished marketing pieces
 // (each already carries its own background, heading and phone mock-up), so this
 // script only *scales* them — it never crops, redraws or re-frames them. It
 // writes a WebP (primary) + JPEG (fallback) pair per image into
@@ -12,16 +12,17 @@
 //   node tool/optimize_showcase.mjs [srcDir] [outDir]
 //
 // srcDir defaults to the owner's shared folder (/storage/emulated/0/Download/
-// photo); outDir defaults to assets/img/showcase. Node 18+ (this was run on
+// img); outDir defaults to assets/img/showcase. Node 18+ (this was run on
 // Node 26 on Termux/arm64, where no native image toolchain is installable —
 // hence pure JS: jpeg-js decodes/encodes JPEG and @jsquash/webp is the libwebp
 // WASM encoder). The three packages are dev-only and are not part of the site
 // or CI.
 //
 // Slugs follow the order the gallery presents them in: Today → groups →
-// create → customise → mushaf library → mushaf reader → ranking, then the wide
-// brand banner. Cards are 810×1440 (from 1080×1920, never upscaled); the banner
-// is 1600×900 (from 1920×1080).
+// create → mushaf library → mushaf reader → ranking, then the wide brand
+// banner. Cards are 810×1440 (from 1080×1920, never upscaled); the banner is the
+// owner's 1024×500 feature graphic, kept at its own size (a 1600×900 target
+// would upscale it, which the never-upscale clamp below refuses).
 
 import fs from "node:fs";
 import path from "node:path";
@@ -33,7 +34,7 @@ import encodeWebp, { init as initWebp } from "@jsquash/webp/encode.js";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "..");
-const SRC = process.argv[2] || "/storage/emulated/0/Download/photo";
+const SRC = process.argv[2] || "/storage/emulated/0/Download/img";
 const OUT = process.argv[3] || path.join(ROOT, "assets", "img", "showcase");
 
 // source file, slug, target width, target height, WebP quality, JPEG quality
@@ -41,11 +42,10 @@ const JOBS = [
   ["IMG-20261214-WA4649.jpg", "showcase-01", 810, 1440, 82, 76], // Today
   ["IMG-20261214-WA7160.jpg", "showcase-02", 810, 1440, 82, 76], // groups
   ["IMG-20261214-WA5261.jpg", "showcase-03", 810, 1440, 82, 76], // create
-  ["IMG-20261214-WA9729.jpg", "showcase-04", 810, 1440, 82, 76], // customise
-  ["IMG-20261214-WA4597.jpg", "showcase-05", 810, 1440, 82, 76], // mushaf library
-  ["IMG-20261214-WA8038.jpg", "showcase-06", 810, 1440, 82, 68], // mushaf reader (dense text)
-  ["IMG-20261214-WA7606.jpg", "showcase-07", 810, 1440, 82, 76], // ranking
-  ["Long image.jpg", "showcase-wide", 1600, 900, 82, 78]         // wide banner
+  ["IMG-20261214-WA4597.jpg", "showcase-04", 810, 1440, 82, 76], // mushaf library
+  ["IMG-20261217-WA0348.jpg", "showcase-05", 810, 1440, 82, 76], // mushaf reader (tafsir / selection)
+  ["IMG-20261214-WA7606.jpg", "showcase-06", 810, 1440, 82, 76], // ranking
+  ["IMG-20261217-WA1899.jpg", "showcase-wide", 1600, 900, 82, 78] // wide banner (1024×500 source, kept)
 ];
 
 /* ------------------------------- resize ---------------------------------- */
