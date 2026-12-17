@@ -461,27 +461,13 @@
         if (k === current) d.setAttribute("aria-current", "true");
         else d.removeAttribute("aria-current");
       });
-      
-      
+      if (prevBtn) prevBtn.disabled = current <= 0;
+      if (nextBtn) nextBtn.disabled = current >= cards.length - 1;
     };
 
-    tour.classList.add("coverflow");
-    var layout = function () {
-      cards.forEach(function (card, i) {
-        var item = card.closest(".tour-item") || card;
-        var off = i - current;
-        var abs = Math.abs(off);
-        var dir = document.documentElement.dir === "rtl" ? -1 : 1;
-        item.style.transform = "translateX(" + (off * 62 * dir) + "%) rotateY(" + (off === 0 ? 0 : (off < 0 ? 38 : -38) * dir) + "deg) scale(" + (off === 0 ? 1 : 0.86) + ")";
-        item.style.zIndex = String(20 - abs);
-        item.style.opacity = abs > 2 ? "0" : (abs === 2 ? "0.45" : "1");
-        item.style.pointerEvents = abs > 2 ? "none" : "auto";
-      });
-    };
     var goTo = function (i, smooth) {
-      current = ((i % cards.length) + cards.length) % cards.length;
-      syncDots(); layout();
-      return;
+      current = clampIndex(i);
+      syncDots();
       var card = cards[current];
       // scrollIntoView — not a hand-rolled scrollLeft — so RTL is the browser's
       // own business; block:nearest keeps the page itself from moving.
@@ -505,7 +491,11 @@
       return best;
     };
 
-    var step = function (delta) { goTo(current + delta, true); };
+    var step = function (delta) {
+      var next = current + delta;
+      if (next < 0 || next > cards.length - 1) return;
+      goTo(next, true);
+    };
 
     /* gentle auto-advance: pausable, and it only ever runs while the gallery is
        on screen in a visible tab, on a wide layout, with motion allowed. */
@@ -549,9 +539,7 @@
         d.addEventListener("click", function () { markUser(); goTo(i, true); });
       });
       if (track) {
-        var swipeX=null;
-        track.addEventListener("pointerdown", function(e){markUser();swipeX=e.clientX;}, { passive: true });
-        track.addEventListener("pointerup", function(e){if(swipeX===null)return;var dx=e.clientX-swipeX;swipeX=null;if(Math.abs(dx)>40){var rtl=document.documentElement.dir==="rtl";step((dx<0?1:-1)*(rtl?-1:1));}}, { passive: true });
+        track.addEventListener("pointerdown", markUser, { passive: true });
         track.addEventListener("wheel", markUser, { passive: true });
         track.addEventListener("keydown", markUser);
       }
@@ -572,7 +560,7 @@
           if (tourVisible) startAuto(); else stopAuto();
         }, { threshold: 0.2 }).observe(tour);
       }
-      syncDots(); layout();
+      syncDots();
       startAuto();
     }
 
