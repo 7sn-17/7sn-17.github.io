@@ -634,3 +634,11 @@ to **six**.
 - **Alts rewritten with the art.** Every card keeps a real AR/EN `alt` describing
   what the picture shows; the new reader card names the selection bar
   (استماع / تفسير / نسخ / مشاركة / علامة) and the tafsir sheet.
+- **The stray eighth card removed.** An earlier commit (`ce36979`) had added a
+  `showcase-08` card for the reader-features artwork, and its two files were
+  committed as **base64 text** rather than binary images — so no browser could
+  ever decode them, and the artwork was the *same* card the new set carries as
+  `showcase-05`. The card is gone from both pages and the two broken files are
+  deleted, which also restores the invariant that the **dots row equals the card
+  count** (it had been left at 6 dots against 7 cards). The suite now asserts
+  both the count and that every referenced file really is a JPEG/WebP.
