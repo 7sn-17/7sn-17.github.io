@@ -1,11 +1,11 @@
 {
   "schema": 1,
   "source": "github:7sn-17/khatwa",
-  "updated_at": "2026-12-17T23:41:12Z",
-  "total_downloads": 386,
+  "updated_at": "2026-12-18T02:46:50Z",
+  "total_downloads": 395,
   "by_abi": {
-    "arm64-v8a": 345,
-    "armeabi-v7a": 41
+    "arm64-v8a": 352,
+    "armeabi-v7a": 43
   },
   "releases": 7,
   "latest": {
