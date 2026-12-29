@@ -732,3 +732,23 @@ seven pages now wear it.
   with `.go` a beat later; without JavaScript the base rules already spread
   them.
 - README «Legal pages and 404» rewritten to match.
+
+## Iteration 12 — legal pages given back a little substance (applied)
+
+Owner feedback: the 7-card version felt a bit too thin. Kept the exact same
+short card design, but grew each document to **9 cards** covering the bases a
+real app policy needs while staying a sub-minute read and naming no providers
+or analytics:
+
+- **Privacy:** overview (who we are) · data used · how we use it (incl. misuse
+  protection) · sharing & processors (generic — "trusted service providers",
+  law) · security & retention · rights (access/correct/delete/object/copy) ·
+  account deletion (group hand-over rule kept) · children & changes (13+,
+  notice in app) · contact icons.
+- **Terms:** acceptance & eligibility (13+, links the Privacy Policy) · the
+  app · account (one per person, responsibility) · acceptable use · content &
+  ownership · points & ranking · the mushaf & updates (source/printed-mushaf
+  reference, official updates) · liability (as-is, limited, no uninterrupted
+  guarantee) · changes & contact icons.
+- Still no analytics section, no provider names, no TOC, no eyebrow, no
+  compliance table; contact remains icons-only.

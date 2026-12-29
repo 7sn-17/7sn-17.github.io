@@ -130,12 +130,16 @@ visible.
 `privacy.html` / `terms.html` and their `/en/` twins are **short and plain on
 purpose** (owner, Dec 2026): a dark `page-head` hero with just the H1, one
 sentence and one `.doc-meta` pill (last update) — no eyebrow, no TOC, no
-compliance table — then a centred column of seven white cards (`.doc`,
+compliance table — then a centred column of nine short white cards (`.doc`,
 max-width 760px), each a lime `n` medallion, a heading and two or three
-sentences. What the policy deliberately **does not** contain: analytics names
-(Umami / Clarity), backend/monitoring provider names (Supabase, Firebase,
-Crashlytics, ImageKit, GitHub, jsDelivr), duplicated rights lists or
-boilerplate. The last card ends with the `.contact-row` — three moss circles
+sentences. Privacy covers: overview, data used, how it is used, sharing &
+processors (generic), security & retention, rights, account deletion,
+children & changes, contact. Terms covers: acceptance & eligibility, the app,
+account, acceptable use, content & ownership, points & ranking, the mushaf &
+updates, liability, changes & contact. What the policy deliberately **does
+not** contain: analytics names (Umami / Clarity), backend/monitoring provider
+names (Supabase, Firebase, Crashlytics, ImageKit, GitHub, jsDelivr),
+duplicated rights lists or boilerplate. The last card ends with the `.contact-row` — three moss circles
 (WhatsApp · Telegram · Email, the same inline sprite glyphs, `aria-label` +
 `title`, no visible text). Section ids match between AR and EN (`check_site`
 asserts the parity).
