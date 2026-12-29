@@ -127,12 +127,18 @@ visible.
 
 ### Legal pages and 404
 
-`privacy.html` / `terms.html` and their `/en/` twins keep their **text
-verbatim** — the old `<main>` was lifted out whole — rewrapped in the same
-design: a dark `page-head` hero (`.eyebrow`, H1, lede, the three `.doc-meta`
-pills), then a two-column `doc-layout` — a sticky `.toc` card (`<details>`)
-beside the `.doc` sections, whose headings wear lime `n` medallions — followed
-by the `.compliance` card (its `dl` facts, tables and callouts styled on paper).
+`privacy.html` / `terms.html` and their `/en/` twins are **short and plain on
+purpose** (owner, Dec 2026): a dark `page-head` hero with just the H1, one
+sentence and one `.doc-meta` pill (last update) — no eyebrow, no TOC, no
+compliance table — then a centred column of seven white cards (`.doc`,
+max-width 760px), each a lime `n` medallion, a heading and two or three
+sentences. What the policy deliberately **does not** contain: analytics names
+(Umami / Clarity), backend/monitoring provider names (Supabase, Firebase,
+Crashlytics, ImageKit, GitHub, jsDelivr), duplicated rights lists or
+boilerplate. The last card ends with the `.contact-row` — three moss circles
+(WhatsApp · Telegram · Email, the same inline sprite glyphs, `aria-label` +
+`title`, no visible text). Section ids match between AR and EN (`check_site`
+asserts the parity).
 
 `404.html` is a dark hero with the big lime `404`, an Arabic explanation and
 three buttons, the English block below on paper, and the same footer.

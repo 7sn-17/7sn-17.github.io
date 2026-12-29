@@ -711,3 +711,24 @@ seven pages now wear it.
   `html-validate` 0 errors on all seven pages, `node --check site.js`, and a
   jsdom suite that boots the probe + `site.js` on both landings (chips, stats
   from a mocked mirror, reveal, rail, lang link, analytics hooks) — green.
+
+## Iteration 11 — short legal pages + the fan selector fix (applied)
+
+- **Privacy and Terms shortened and restyled** (owner, Dec 29): privacy is 7
+  short cards, terms 7 short cards — centred 760px column, white cards with a
+  lime `n` medallion, dark hero with H1 + one sentence + one «آخر تحديث» pill.
+  Removed: the «قانوني» eyebrow, the TOC, the store-compliance block, the
+  analytics section (Umami/Clarity), every backend/monitoring provider name
+  (Supabase, Firebase, Crashlytics, ImageKit, GitHub, jsDelivr), the duplicated
+  rights/deletion lists and the boilerplate. Text was rewritten from the owner's
+  instruction; AR and EN share the same 7 section ids.
+- **Contact is icons only** now: the last card ends with `.contact-row` — three
+  moss circles (WhatsApp, Telegram, Email) using the same inline sprite glyphs,
+  `aria-label` + `title`, no visible address or handle text.
+- **Hero fan bug fixed.** The spread rule was written `.js.go .fan img…` but
+  `js` sits on `<html>` and `go` on `<body>`, so the selector matched nothing
+  and the three phones stayed stacked (looked like one image). It is now
+  `.js .go .fan img…` — the fan collapses to centre with `.js`, then spreads
+  with `.go` a beat later; without JavaScript the base rules already spread
+  them.
+- README «Legal pages and 404» rewritten to match.

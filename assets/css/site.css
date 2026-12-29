@@ -257,11 +257,11 @@ header .lang {
   translate: 0 0;
   rotate: 0deg;
 }
-.js.go .fan img:nth-child(1) {
+.js .go .fan img:nth-child(1) {
   translate: -85% 40px;
   rotate: -12deg;
 }
-.js.go .fan img:nth-child(2) {
+.js .go .fan img:nth-child(2) {
   translate: 85% 40px;
   rotate: 12deg;
 }
@@ -633,24 +633,15 @@ footer {
 
 /* ==========================================================================
    Legal documents (privacy, terms)
+   Short centred cards: one per section, a lime number, calm body copy.
    ========================================================================== */
-.page-head .eyebrow {
-  display: inline-block;
-  padding: 6px 16px;
-  border-radius: 99px;
-  background: rgba(183, 238, 107, 0.14);
-  border: 1px solid rgba(183, 238, 107, 0.35);
-  color: var(--lime);
-  font-weight: 800;
-  font-size: 0.95rem;
-}
 .page-head h1 {
-  font-size: clamp(2.6rem, 9vw, 5rem);
-  margin-top: 14px;
+  font-size: clamp(2.4rem, 8vw, 4.4rem);
+  margin-top: 12px;
 }
 .doc-hero p {
-  max-width: 36em;
-  margin: 14px auto 0;
+  max-width: 34em;
+  margin: 12px auto 0;
   color: var(--on-dark-soft);
   font-size: 1.125rem;
 }
@@ -659,7 +650,7 @@ footer {
   flex-wrap: wrap;
   justify-content: center;
   gap: 8px 10px;
-  margin-top: 22px;
+  margin-top: 18px;
 }
 .doc-meta span {
   padding: 6px 16px;
@@ -670,68 +661,24 @@ footer {
   color: var(--on-dark);
 }
 .doc-main {
-  padding: 44px var(--pad) 72px;
-}
-.doc-layout {
-  display: grid;
-  gap: 24px;
-}
-.doc-col {
-  display: grid;
-  gap: 34px;
-  min-width: 0;
-}
-@media (min-width: 920px) {
-  .doc-layout {
-    grid-template-columns: 270px minmax(0, 1fr);
-    align-items: start;
-    gap: 32px;
-  }
-  details.toc {
-    position: sticky;
-    top: 20px;
-    max-height: calc(100vh - 40px);
-    overflow: auto;
-  }
-}
-details.toc {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 26px;
-  padding: 18px 22px;
-}
-details.toc summary {
-  font-weight: 900;
-  font-size: 1.2rem;
-  cursor: pointer;
-}
-details.toc nav ol {
-  list-style: none;
-  margin: 14px 0 0;
-  padding: 0;
-  display: grid;
-  gap: 4px;
-}
-details.toc nav a {
-  display: block;
-  padding: 6px 10px;
-  border-radius: 12px;
-  font-size: 1rem;
-  line-height: 1.45;
-}
-details.toc nav a:hover {
-  background: rgba(183, 238, 107, 0.3);
+  padding: 40px var(--pad) 72px;
 }
 .doc {
   display: grid;
-  gap: 28px;
+  gap: 16px;
+  max-width: 760px;
+  margin-inline: auto;
 }
 .doc section {
   display: grid;
-  gap: 14px;
+  gap: 10px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 26px;
+  padding: 24px 26px;
 }
 .doc h2 {
-  font-size: clamp(1.5rem, 4vw, 2rem);
+  font-size: clamp(1.25rem, 3.4vw, 1.55rem);
   display: flex;
   align-items: center;
   gap: 12px;
@@ -740,22 +687,29 @@ details.toc nav a:hover {
 .doc h2 .n {
   display: inline-grid;
   place-items: center;
-  min-width: 44px;
-  height: 44px;
-  padding: 0 10px;
-  border-radius: 14px;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 8px;
+  border-radius: 13px;
   background: var(--lime);
   color: var(--moss);
-  font-size: 1.1rem;
+  font-size: 1rem;
   font-weight: 900;
+  flex: none;
 }
 .doc p,
 .doc li {
-  font-size: 1.05rem;
-  line-height: 1.85;
+  font-size: 1.02rem;
+  line-height: 1.8;
 }
-.doc p {
-  max-width: 68ch;
+.doc ul {
+  display: grid;
+  gap: 6px;
+  padding-inline-start: 22px;
+}
+.doc li::marker {
+  color: #4f8a1f;
+  font-weight: 700;
 }
 .doc a {
   color: var(--moss);
@@ -766,19 +720,7 @@ details.toc nav a:hover {
 .doc a:hover {
   text-decoration-color: var(--moss);
 }
-.doc ul,
-.doc ol {
-  display: grid;
-  gap: 8px;
-  padding-inline-start: 24px;
-  max-width: 68ch;
-}
-.doc li::marker {
-  color: #4f8a1f;
-  font-weight: 700;
-}
-.doc code,
-.compliance code {
+.doc code {
   font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   font-size: 0.92em;
   background: rgba(11, 46, 36, 0.07);
@@ -788,89 +730,34 @@ details.toc nav a:hover {
   unicode-bidi: embed;
   display: inline-block;
 }
-.callout {
-  padding: 18px 22px;
-  border-radius: 22px;
-  background: rgba(183, 238, 107, 0.22);
-  border: 1px solid rgba(11, 46, 36, 0.1);
+.contact-row {
+  display: flex;
+  gap: 12px;
+  margin-top: 4px;
+}
+.contact-row a {
+  width: 52px;
+  height: 52px;
   display: grid;
-  gap: 8px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--moss);
+  color: var(--lime);
+  text-decoration: none;
+  transition: transform 0.3s cubic-bezier(0.3, 1.6, 0.5, 1), background 0.2s;
 }
-.callout p {
-  max-width: none;
+.contact-row a:hover {
+  background: #14503f;
+  transform: scale(1.06);
 }
-.table-wrap {
-  overflow-x: auto;
-  border: 1px solid var(--line);
-  border-radius: 22px;
-  background: var(--card);
-}
-.table-wrap table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 1rem;
-  min-width: 460px;
-}
-.table-wrap th,
-.table-wrap td {
-  padding: 12px 16px;
-  text-align: start;
-  vertical-align: top;
-  border-bottom: 1px solid var(--line);
-}
-.table-wrap th {
-  background: rgba(11, 46, 36, 0.04);
-  font-weight: 800;
-}
-.table-wrap tr:last-child td {
-  border-bottom: 0;
-}
-
-.compliance {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 28px;
-  padding: 28px;
-  display: grid;
-  gap: 14px;
-  min-width: 0;
-}
-.compliance h2 {
-  font-size: clamp(1.5rem, 4vw, 2rem);
-}
-.compliance-note {
-  color: var(--muted);
-  font-size: 1.05rem;
-}
-.compliance dl {
-  display: grid;
-  grid-template-columns: minmax(120px, max-content) minmax(0, 1fr);
-  gap: 10px 18px;
-  margin: 0;
-}
-.compliance dt {
-  font-weight: 800;
-}
-.compliance dd {
-  color: var(--ink);
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-.compliance a {
-  color: var(--moss);
-  text-decoration: underline;
-  text-underline-offset: 3px;
+.contact-row a .ico {
+  width: 22px;
+  height: 22px;
 }
 @media (max-width: 560px) {
-  .compliance {
-    padding: 22px 18px;
-  }
-  .compliance dl {
-    grid-template-columns: 1fr;
-    gap: 2px;
-  }
-  .compliance dt {
-    margin-top: 10px;
+  .doc section {
+    padding: 20px 18px;
+    border-radius: 22px;
   }
 }
 
