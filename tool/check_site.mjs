@@ -87,6 +87,21 @@ for (const page of PAGES) {
     if (!/\balt=/i.test(m[0])) fail(page, `<img> without alt: ${m[0].slice(0, 70)}`);
   }
 
+  // No base64 bitmaps. The owner's single-file design carried 16 data-URI
+  // screenshots — 95.7% of its 471 KB — and that is exactly what the split
+  // into assets/img (one file per picture) exists to prevent coming back.
+  if (/data:image\//i.test(html)) {
+    fail(page, 'contains a data:image URI — move the picture to assets/img');
+  }
+
+  // The inline icon sprite: every <use href="#i-…"> must resolve to a
+  // <symbol id="i-…"> on the same page (there is no icon stylesheet to fall
+  // back on, so a missing symbol is a silently blank icon).
+  const symbols = new Set([...html.matchAll(/<symbol id="([^"]+)"/g)].map((m) => m[1]));
+  for (const m of html.matchAll(/<use href="#([^"]+)"/g)) {
+    if (!symbols.has(m[1])) fail(page, `<use href="#${m[1]}"> has no matching <symbol> on the page`);
+  }
+
   // links + assets
   const dir = path.dirname(page) === '.' ? '' : path.dirname(page);
   const urls = [...html.matchAll(/\b(?:href|src)="([^"]+)"/gi)].map((m) => m[1]);

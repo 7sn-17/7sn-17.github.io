@@ -642,3 +642,72 @@ to **six**.
   deleted, which also restores the invariant that the **dots row equals the card
   count** (it had been left at 6 dots against 7 cards). The suite now asserts
   both the count and that every referenced file really is a JPEG/WebP.
+
+## Iteration 10 — the owner's Dec 2026 design becomes the site (applied)
+
+**The owner dropped a single-file design at `Download/خطوة/index.html` and asked
+for it to become the site, with Privacy, Terms and 404 rebuilt to match.** All
+seven pages now wear it.
+
+- **Why the file was 471 KB — not fonts.** **95.7 %** of it (451 KB of 471 KB)
+  was sixteen base64 `data:image/webp` pictures — the favicon, the logo, the
+  three fan screenshots, the six rail screenshots and the four photos, several of
+  them duplicated three or four times. Base64 adds a third to a bitmap (338 KB
+  of image → 451 KB of text). Zain was a Google Fonts `<link>` and Font Awesome
+  a CDN `<link>`: neither was embedded.
+- **The split.** Pictures → `assets/img/screens/*.webp` (6, 430×764),
+  `assets/img/photos/*.webp` (4) and `logo.webp` (96×96); Font Awesome Free
+  7.3.1 → one 15.7 KB inline `<svg class="sprite">` of 20 `<symbol>`s on each
+  page, called as `<svg class="ico"><use href="#i-…">` — no icon stylesheet, no
+  webfont, no third-party CSS (and it works from `file://`). The adhkar beads
+  drawing stays the owner's inline SVG, and the contact circles use the same
+  sprite. The landing HTML went from **471 KB → ~30 KB**.
+  `tool/check_site.mjs` now fails a page that reintroduces a `data:image/` URI
+  or a `<use>` whose symbol is missing on that page.
+- **Design system** (`assets/css/site.css`, rewritten): `--moss #0b2e24`,
+  `--lime #b7ee6b`, `--paper #f2f7ee`, `--ink`, `--focus #e8a93a` and the
+  `--pad` gutter; **Zain** (400–900) for the UI and **Amiri** for Qur'anic text,
+  both Google Fonts links with system fallbacks. There is **no dark-mode
+  toggle**: the design is a fixed light page with deep-green bands. The old
+  `assets/img/showcase/` art (1.1 MB) and `stores/uptodown.png` were deleted and
+  `tool/optimize_showcase.mjs` went with them.
+- **Landing** (`index.html`, `en/index.html`) keeps the owner's markup as drawn:
+  hero + fan of three phones (already spread without JS; `.go` spreads them a
+  beat after paint), the four-card stats band, the scroll-snap screenshots rail
+  (`.mid` = the card nearest the centre), the four feature cards, «لماذا
+  خطوة؟», the khatma calculator (chips 1/2/3/5/10 → days; 5 → 121), the install
+  steps and the 64-bit (`#a64`) / 32-bit buttons + «أو من تيليجرام أو APKPure»,
+  and the footer (brand CTA, App column, Legal column, ayah, contact circles).
+  `assets/js/site.js` was rewritten for it: language memory, fan, one-shot
+  reveal (`.r`), rail centres, khatma, and the same stats mirror + stale-API
+  fallback logic (cache key `khatwa-stats-v4`, filling `#ver`, `#size` in MiB,
+  `#count`, `#sl` and redirecting `#a64` when a release has no arm64 build).
+- **Legal pages** kept their text **verbatim** and were rewrapped: dark
+  `page-head` hero (`.eyebrow`, H1, lede, `.doc-meta` pills) → two-column
+  `doc-layout` (sticky `.toc` card + `.doc` sections whose headings carry lime
+  `n` medallions) → the `.compliance` card; tables, callouts and the `dl` are
+  styled on paper. **404** is a dark hero with the big lime `404` and AR links,
+  the English block (with its own links) on paper below, and the same footer.
+  The header `<nav>` on every page carries an `aria-label` (the legal pages have
+  a second landmark — the TOC's `<nav>`).
+- **Language** stays two real pages (`/` RTL, `/en/` LTR): the header pill is an
+  `<a hreflang>` link, not the design's in-page text swap, so canonical URLs,
+  hreflang pairs, sitemap and deep links keep working; the `khatwa-lang` memory
+  and the bare-root forward to `en/` remain.
+- **Analytics wiring kept**: `download-64bit` / `download-32bit` /
+  `download-telegram` / `store-apkpure` with `placement` (`get` | `footer`),
+  `hero-get`, `footer-get`, `nav-features`, `footer-telegram`,
+  `footer-privacy`, `footer-terms`, `lang-switch-*` and `contact-*`.
+  `analytics.js` and `clarity-tags.js` were not changed (their theme/FAQ guards
+  are inert now). `theme-toggle`, `tour-open`, `faq-open` and the Uptodown store
+  card went with the old design; the README taxonomy was updated to match.
+- **Carried over from the Dec 26 commits on the old design** (`80b2f41` SEO,
+  `6aeaa59` stores): the SEO `<title>`/description and the
+  `SoftwareApplication` JSON-LD entity (APKPure `downloadUrl`, Telegram/GitHub
+  `sameAs`) live on both new landings; the sitemap keeps `lastmod 2026-12-29`.
+  The Uptodown «soon» card and its PNG were not carried — the owner's Dec 29
+  design supersedes them with APKPure live + Telegram.
+- **Verified:** `check_site` pass (incl. sprite and no-base64 checks),
+  `html-validate` 0 errors on all seven pages, `node --check site.js`, and a
+  jsdom suite that boots the probe + `site.js` on both landings (chips, stats
+  from a mocked mirror, reveal, rail, lang link, analytics hooks) — green.
