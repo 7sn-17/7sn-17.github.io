@@ -330,8 +330,9 @@ header .lang {
   scale: 1;
   opacity: 1;
 }
-.rail img.ph {
-  aspect-ratio: 430 / 764;
+.rail img.wide {
+  width: min(560px, 86vw);
+  aspect-ratio: 16 / 9;
   object-fit: cover;
   align-self: center;
 }

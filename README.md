@@ -36,8 +36,7 @@ published with **GitHub Pages** straight from this repository (no build step).
 │   ├── js/analytics.js   # Umami Cloud events (cookieless, no-throw)
 │   ├── js/clarity-tags.js # Microsoft Clarity tags + mirrored events (safe)
 │   └── img/              # icons (96–512), favicon, og-image.jpg (1200×630), logo.webp (96×96)
-│       ├── screens/      # 6 app screenshots, 430×764 WebP
-│       ├── photos/       # 4 prayer-time photos, WebP
+│       ├── screens/      # 8 app posters (540×960 WebP) + wide hero (960×540 WebP)
 │       └── stores/       # official APKPure logo (self-hosted)
 ├── .github/workflows/
 │   └── update-download-stats.yml # rebuilds data/download-stats.json every 10 min
@@ -100,14 +99,14 @@ and only the plumbing changed:
 
 1. **Hero** (`<header class="dark">`): brand + language pill, H1 «خطوة كل يوم» /
    "A step every day", one paragraph, the lime «احصل على التطبيق» button, and
-   the **fan** of three phones (Mushaf, Groups, Today) that spreads a beat after
-   paint — and is already spread with JavaScript off.
+   the **fan** of three app posters (Mushaf, Groups, Today) that spreads a
+   beat after paint — and is already spread with JavaScript off.
 2. **Stats band** (`.stats`): four cards — version, size (MiB), total downloads,
    Android 7+ — filled from the mirror (see *Download statistics mirror*).
-3. **Screenshots** (`.rail`, a native scroll-snap row): the six app screens
-   (`assets/img/screens/`) then the four prayer-time photos
-   (`assets/img/photos/`); whichever card is nearest the rail's centre is the
-   bright one.
+3. **Screenshots** (`.rail`, a native scroll-snap row): the eight app posters
+   (Today, Groups, Create, Mushaf, Ranking, Prayer, Adhkar, Badges) then the wide
+   hero banner (`class="wide"`, 16:9) — all under `assets/img/screens/`;
+   whichever card is nearest the rail's centre is the bright one.
 4. **Features** (`#features`, `.feats`): four cards — المصحف (dark, spans the
    row), ورد المجموعة, الأذكار, مواقيت الصلاة — each with its tag pills.
 5. **Why Khatwa** (`.why`, dark): five reasons with lime icons.
@@ -479,8 +478,9 @@ are no longer transcribed from one another.
 
 ### The Open Graph image
 
-The link-preview card is a **curated** 1200×630 image committed at
-`assets/img/og-image.jpg` (JPEG, ~127 KB). `tool/make_assets.mjs` deliberately
+The link-preview card is a 1200×630 centre crop of the owner's wide hero
+app banner (`00-v5-wide-hero-1920x1080.jpg`), committed at
+`assets/img/og-image.jpg` (JPEG, ~120 KB). `tool/make_assets.mjs` deliberately
 does **not** generate it — a synthetic card would overwrite the real artwork — so
 it is safe to run at any time.
 

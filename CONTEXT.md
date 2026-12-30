@@ -752,3 +752,30 @@ or analytics:
   guarantee) · changes & contact icons.
 - Still no analytics section, no provider names, no TOC, no eyebrow, no
   compliance table; contact remains icons-only.
+
+
+## Iteration 13 — the owner's new app images take over the site (applied)
+
+The owner dropped nine fresh promo images in `Download/img/` (Dec 30) and asked
+that they replace every app picture on the site — the app **logo stays** (and
+with it the favicons/icons and the APKPure badge).
+
+- **The set:** one 1920×1080 wide hero (logo + tagline + two phones) and eight
+  1080×1920 portrait posters — Today wird, Groups, Create group, Mushaf,
+  Ranking, Prayer times, Adhkar, Badges — each with a baked headline over a dark
+  coloured ground (green/teal/purple/blue/brown) and a phone mockup.
+- **Converted with Jimp + `@jsquash/webp` (WASM libwebp)** — no ImageMagick or
+  Python on the phone: posters → `assets/img/screens/*.webp`, 540×960, q76
+  (~24–37 KB each; old 430×764 files were 18–23 KB); the wide hero →
+  `screens/wide.webp` 960×540 q80 (~53 KB).
+- **What changed on the pages:** the hero fan's three cards now use the new
+  Mushaf/Groups/Today posters (same `.fan` CSS, 540×960 attrs). The rail now
+  holds all eight posters plus the wide hero as a 16:9 slide (new
+  `.rail img.wide` rule, width `min(560px, 86vw)`; the old `.rail img.ph`
+  portrait-crop rule and the whole `assets/img/photos/` folder are gone, as is
+  `reader.webp`). Every `<img>` carries a `?v=20261230` token and fresh alt
+  text describing its headline; AR and EN match.
+- **OG card:** `assets/img/og-image.jpg` is now a 1200×630 centre crop of the
+  wide hero (~120 KB, q85) and all seven pages carry `?v=20261230` on the
+  `og:image` / `og:image:secure_url` / `twitter:image` metas.
+- README tree + landing bullets + OG section updated.
