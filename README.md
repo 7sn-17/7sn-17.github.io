@@ -113,12 +113,15 @@ and only the plumbing changed:
 6. **Khatma calculator** (`section.khatma`): page chips 1 / 2 / 3 / 5 / 10 and
    the big number of days to finish the 604-page khatmah (5 pages → **121
    days**), counting to the new figure on each tap.
-7. **Install** (`#get`): the four numbered steps, the 64-bit button (`#a64`),
-   the 32-bit line button, then «أو من تيليجرام أو APKPure» with the
-   self-hosted APKPure mark (`assets/img/stores/apkpure.png`).
-8. **Footer** (`<footer class="dark">`): brand + «تحميل التطبيق», the App column
-   (الميزات, APKPure, قناة التطبيق), the Legal column (الخصوصية, الشروط), the
-   ayah, and the three contact circles (WhatsApp · Telegram · Email).
+7. **Install** (`#get`): the 64-bit button (`#a64`), the 32-bit line button
+   and «أو من تيليجرام أو APKPure» (self-hosted APKPure mark,
+   `assets/img/stores/apkpure.png`) come first, right under the heading — so
+   the hero CTA «احصل على التطبيق» lands on them without scrolling — followed
+   by the four numbered steps.
+8. **Footer** (`<footer class="dark">`): brand + tagline (no download button —
+   the hero CTA is the one way to `#get`), the App column (الميزات, APKPure,
+   قناة التطبيق), the Legal column (الخصوصية, الشروط), the ayah, and the three
+   contact circles (WhatsApp · Telegram · Email).
 
 Reveals are gated on `.js` (the inline probe in `<head>` adds it and removes it
 again if `site.js` never lands), so without JavaScript every section is simply
@@ -402,7 +405,7 @@ names/values, and favour few, meaningful events over high-frequency ones.
 | `download-32bit` | the 32-bit APK button in `#get` | `lang`, `placement` (`get`) |
 | `download-telegram` | the Telegram link in `#get` | `lang`, `placement` (`get`) |
 | `store-apkpure` | both APKPure links (`#get` and the footer App column) | `lang`, `placement` (`get` \| `footer`) |
-| `hero-get`, `footer-get` | the hero CTA and the footer CTA (in-page jumps to `#get`) | `lang` |
+| `hero-get` | the hero CTA (in-page jump to `#get`) | `lang` |
 | `lang-switch-ar-en`, `lang-switch-en-ar` | the header language pill | `lang` |
 | `nav-features`, `footer-telegram` | the footer App column (Features, App channel) | `lang` |
 | `footer-privacy`, `footer-terms` | the footer Legal column | `lang` |

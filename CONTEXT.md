@@ -779,3 +779,25 @@ with it the favicons/icons and the APKPure badge).
   wide hero (~120 KB, q85) and all seven pages carry `?v=20261230` on the
   `og:image` / `og:image:secure_url` / `twitter:image` metas.
 - README tree + landing bullets + OG section updated.
+
+
+## Iteration 14 — install buttons up front, footer CTA gone, shorter share text (applied)
+
+Owner device feedback (Dec 30):
+
+- **`#get` reordered**: the 64-bit button (`#a64`), the 32-bit line button and
+  the «أو من تيليجرام أو APKPure» line now sit right under the heading and one
+  sentence; the four numbered steps follow below. Tapping «احصل على التطبيق» in
+  the hero lands on the buttons without a scroll. New CSS: `#get .row`
+  (`margin-top: 26px`), `#get .also` (`margin-top: 16px`), `ol.steps`
+  (`margin: 36px 0 0`). AR + EN.
+- **Footer download button removed** from all seven pages (`.brand-col` keeps
+  the logo and tagline only; its `p` bottom margin is now 0). The
+  `footer-get` Umami event is retired; `hero-get` stays.
+- **Share description shortened**: the landing `description` / `og:description`
+  / `twitter:description` now end at «… أذكار وأدعية، مواقيت صلاة.» (EN: "…
+  adhkar and duas, prayer times.") — the trailing «مجموعات ورد، ترتيب وشارات
+  وسلسلة — بالعربية وبلا إعلانات» (EN: "wird groups, ranking, badges and
+  streaks — Arabic-first and ad-free") is gone, so WhatsApp/Telegram previews
+  stay short.
+- README landing bullets + event table updated.

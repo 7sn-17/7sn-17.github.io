@@ -487,10 +487,16 @@ header .lang {
 }
 
 /* -------------------------------- install -------------------------------- */
+#get .row {
+  margin-top: 26px;
+}
+#get .also {
+  margin-top: 16px;
+}
 ol.steps {
   list-style: none;
   padding: 0;
-  margin: 30px 0;
+  margin: 36px 0 0;
 }
 ol.steps li {
   display: flex;
@@ -563,7 +569,7 @@ footer {
   grid-column: 1 / -1;
 }
 .fg .brand-col p {
-  margin: 12px 0 18px;
+  margin: 12px 0 0;
   max-width: 24em;
   opacity: 0.75;
 }
