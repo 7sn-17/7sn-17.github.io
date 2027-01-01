@@ -744,14 +744,32 @@ footer {
   height: 15px;
 }
 .dock-hint {
-  padding: 7px 16px;
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 18px;
   border-radius: 99px;
   background: var(--lime);
   color: var(--moss);
   font-weight: 800;
-  font-size: 0.98rem;
+  font-size: 1.02rem;
   box-shadow: 0 10px 24px rgba(11, 46, 36, 0.3);
   animation: dock-bob 1.4s ease-in-out infinite;
+  transition: transform 0.25s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+.dock-hint[hidden] {
+  display: none;
+}
+.dock-hint:hover {
+  transform: scale(1.05);
+}
+.dock-hint:active {
+  transform: scale(0.95);
+}
+.dock-hint .ico {
+  width: 1em;
+  height: 1em;
 }
 @keyframes dock-bob {
   0%,

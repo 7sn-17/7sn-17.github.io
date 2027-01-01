@@ -133,7 +133,9 @@ and only the plumbing changed:
    "dead click" on the hero, a stat card, a screenshot…) or dwells 18 s on the
    hero without downloading, the dock pops up once per session
    (`khatwa-dock-hint`) with a lime «اضغط هنا للتحميل» / "Tap here to download"
-   hint for 7 s. `.dock ~ footer` adds 112 px bottom padding so the pill never
+   hint for 7 s — and the hint is itself a direct 64-bit APK link (same
+   `download-64bit` event, `placement="dock"`), so tapping the bubble downloads
+   too. `.dock ~ footer` adds 112 px bottom padding so the pill never
    covers the footer bar, and the whole block is hidden in print.
 
 Reveals are gated on `.js` (the inline probe in `<head>` adds it and removes it

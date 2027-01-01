@@ -838,3 +838,17 @@ the app to download. Two landings (AR + EN) now carry a fixed bottom pill:
   dock + hint, control clicks ignored, `×` persists, dock link is the APK with
   the right event/placement, download click hides it, EN copy present.
 - README landing bullet 9 + event table/placement/segments updated.
+
+
+## Iteration 17 — the «اضغط هنا للتحميل» hint is a download link too (applied)
+
+Owner feedback: the bobbing hint bubble reads like a button, so tapping it must
+download. `#dock-hint` changed from a `<p role="status">` to an `<a>` pointing
+straight at `Khatwa.apk` with `data-umami-event="download-64bit"` +
+`placement="dock"`, a download icon, `pointer-events: auto`, hover/active
+spring, and an explicit `.dock-hint[hidden]{display:none}` rule (the new
+`display:inline-flex` would otherwise beat the UA `[hidden]` rule). The
+no-arm64 fallback selector now covers `#a64, #a64s, #dock-hint`. Clicking the
+bubble runs the same download and `finishDock()` retires the dock for the
+session. Behaviour unchanged otherwise: hint appears once per session (dead
+click or 18 s hero dwell), auto-hides after 7 s.

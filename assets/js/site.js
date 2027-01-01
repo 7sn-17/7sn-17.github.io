@@ -338,7 +338,7 @@
     if (!a64) {
       // No 64-bit build in the latest release: never hand a 64-bit phone a
       // 32-bit APK — send it to the releases page instead.
-      var links64 = document.querySelectorAll("#a64, #a64s");
+      var links64 = document.querySelectorAll("#a64, #a64s, #dock-hint");
       for (var li = 0; li < links64.length; li++) {
         links64[li].setAttribute(
           "href",
