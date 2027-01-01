@@ -122,6 +122,19 @@ and only the plumbing changed:
    the hero CTA is the one way to `#get`), the App column (الميزات, APKPure,
    قناة التطبيق), the Legal column (الخصوصية, الشروط), the ayah, and the three
    contact circles (WhatsApp · Telegram · Email).
+9. **Download dock** (`.dock`, both landings, before the footer): a fixed
+   bottom pill whose whole card is a direct 64-bit APK link (`#a64s`, event
+   `download-64bit`, `placement="dock"`) with the app logo, «خطوة» and a lime
+   «تحميل الآن» pill, plus a `×` that dismisses it for the session
+   (`sessionStorage` `khatwa-dock-off`). `site.js` shows it once the hero
+   CTA has scrolled out of the viewport and hides it while `#get` is on
+   screen; after a download click it stays away for the session
+   (`khatwa-downloaded`). If a visitor clicks anything non-interactive (a
+   "dead click" on the hero, a stat card, a screenshot…) or dwells 18 s on the
+   hero without downloading, the dock pops up once per session
+   (`khatwa-dock-hint`) with a lime «اضغط هنا للتحميل» / "Tap here to download"
+   hint for 7 s. `.dock ~ footer` adds 112 px bottom padding so the pill never
+   covers the footer bar, and the whole block is hidden in print.
 
 Reveals are gated on `.js` (the inline probe in `<head>` adds it and removes it
 again if `site.js` never lands), so without JavaScript every section is simply
@@ -401,7 +414,7 @@ names/values, and favour few, meaningful events over high-frequency ones.
 
 | Event | Where | Properties |
 | --- | --- | --- |
-| `download-64bit` | the 64-bit APK button in `#get` | `lang`, `placement` (`get`) |
+| `download-64bit` | the 64-bit APK button in `#get` and the dock (`#a64s`) | `lang`, `placement` (`get` \| `dock`) |
 | `download-32bit` | the 32-bit APK button in `#get` | `lang`, `placement` (`get`) |
 | `download-telegram` | the Telegram link in `#get` | `lang`, `placement` (`get`) |
 | `store-apkpure` | both APKPure links (`#get` and the footer App column) | `lang`, `placement` (`get` \| `footer`) |
@@ -416,7 +429,7 @@ names/values, and favour few, meaningful events over high-frequency ones.
 | `outbound` | any untagged external http(s) link | `host`, `lang` |
 
 `placement` is emitted for the **direct APK / store links** only — `get` for
-the install section, `footer` for the footer. Every download link on the site
+the install section, `dock` for the download dock, `footer` for the footer. Every download link on the site
 points straight at an APK; nothing routes through the GitHub releases page, so
 no download is reported as a generic `outbound`. (The old `theme-toggle`,
 `tour-open`, `faq-open`, `nav-how`, `nav-privacy`, `nav-terms` and store-card
@@ -430,7 +443,7 @@ excluded via `details.toc`.)
   `contact-whatsapp`, `contact-email`.
 - **Funnels**: (1) `/` → `hero-get` → `download-64bit`; (2) `/` →
   `store-apkpure`; (3) `/` → `download-telegram`.
-- **Segments**: `lang = ar` vs `lang = en`; `placement = get` vs `footer`.
+- **Segments**: `lang = ar` vs `lang = en`; `placement = get` vs `dock` vs `footer`.
 - **Reports to watch**: Pages, Referrers, UTM, Countries, Devices, Events, Event
   Properties, Funnels, Retention.
 

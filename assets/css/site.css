@@ -638,6 +638,152 @@ footer {
   }
 }
 
+
+/* ----------------------------- download dock ----------------------------- */
+/* A fixed direct-download pill. Shown once the hero CTA has scrolled away,
+   hidden while the real buttons in #get are on screen; JS adds .show and the
+   visitor can dismiss it for the session with the ×. */
+.dock {
+  position: fixed;
+  inset-inline: 0;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding-inline: 12px;
+  pointer-events: none;
+  opacity: 0;
+  translate: 0 22px;
+  visibility: hidden;
+  transition: opacity 0.28s, translate 0.34s cubic-bezier(0.2, 0.9, 0.2, 1),
+    visibility 0s 0.34s;
+}
+.dock.show {
+  opacity: 1;
+  translate: 0 0;
+  visibility: visible;
+  transition: opacity 0.28s, translate 0.34s cubic-bezier(0.2, 0.9, 0.2, 1),
+    visibility 0s;
+}
+.dock-in {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: min(400px, 100%);
+  padding-block: 7px;
+  padding-inline: 12px 8px;
+  border-radius: 99px;
+  background: var(--moss);
+  color: var(--on-dark);
+  border: 1px solid rgba(183, 238, 107, 0.38);
+  box-shadow: 0 18px 44px rgba(11, 46, 36, 0.4);
+}
+.dock-a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+}
+.dock-a img {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  flex: none;
+}
+.dock-t {
+  font-weight: 900;
+  font-size: 1.2rem;
+  white-space: nowrap;
+}
+.dock-btn {
+  margin-inline-start: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 18px;
+  border-radius: 99px;
+  background: var(--lime);
+  color: var(--moss);
+  font-weight: 800;
+  font-size: 1.08rem;
+  white-space: nowrap;
+  transition: transform 0.3s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+.dock-a:hover .dock-btn {
+  transform: scale(1.04);
+}
+.dock-a:active .dock-btn {
+  transform: scale(0.95);
+}
+.dock-btn .ico {
+  width: 1em;
+  height: 1em;
+}
+.dock-x {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid rgba(242, 247, 238, 0.22);
+  background: none;
+  color: var(--on-dark-soft);
+  transition: color 0.2s, border-color 0.2s;
+}
+.dock-x:hover {
+  color: var(--lime);
+  border-color: var(--lime);
+}
+.dock-x .ico {
+  width: 15px;
+  height: 15px;
+}
+.dock-hint {
+  padding: 7px 16px;
+  border-radius: 99px;
+  background: var(--lime);
+  color: var(--moss);
+  font-weight: 800;
+  font-size: 0.98rem;
+  box-shadow: 0 10px 24px rgba(11, 46, 36, 0.3);
+  animation: dock-bob 1.4s ease-in-out infinite;
+}
+@keyframes dock-bob {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 5px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dock {
+    transition: none;
+  }
+  .dock-hint {
+    animation: none;
+  }
+}
+@media (max-width: 355px) {
+  .dock-t {
+    display: none;
+  }
+}
+.dock ~ footer {
+  padding-bottom: 112px;
+}
+@media print {
+  .dock {
+    display: none !important;
+  }
+}
+
 /* ==========================================================================
    Legal documents (privacy, terms)
    Short centred cards: one per section, a lime number, calm body copy.

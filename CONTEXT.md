@@ -810,3 +810,31 @@ Owner device feedback (Dec 30):
 - The 64-bit APK button (`#a64`) text shortened from «تحميل 64-بت» / "Download
   64-bit" to **«تحميل الآن» / "Download now"** (event stays `download-64bit`).
   The 32-bit line button keeps «للأجهزة القديمة 32-بت».
+
+
+## Iteration 16 — sticky download dock + dead-click guidance (applied)
+
+Some visitors tapped dead areas (hero artwork, stat cards, screenshots) expecting
+the app to download. Two landings (AR + EN) now carry a fixed bottom pill:
+
+- **`.dock`** (`<aside id="dock">` before the footer; whole card is an `<a
+  id="a64s">` → direct 64-bit APK with `data-umami-event="download-64bit"` and
+  `placement="dock"`; logo + «خطوة» + lime «تحميل الآن» / "Download now" pill +
+  a `×` close button using the new `i-xmark` sprite symbol). Hidden with
+  `visibility`/`opacity` only (no static `aria-hidden` — html-validate's
+  `hidden-focusable` rule); `@media print` hides it; `.dock ~ footer` adds
+  112 px bottom padding so it never covers the footer bar.
+- **`site.js` logic:** shows when the hero CTA is above the viewport, hides while
+  `#get` is on screen; `×` stores `khatwa-dock-off` and any download click
+  stores `khatwa-downloaded` (session-scoped; the no-arm64 fallback now updates
+  `#a64, #a64s` together). The `#a64s` link keeps the APK link intact.
+- **Guidance:** a click on anything that is not a control (a "dead click" —
+  `a, button, input, select, textarea, label, summary, [role='button'],
+  [data-umami-event]` are exempt) or an 18 s dwell on the hero pops the dock up
+  once per session (`khatwa-dock-hint`) with the lime «اضغط هنا للتحميل» /
+  "Tap here to download" hint (`role="status"`, auto-hides after 7 s).
+- Verified with a jsdom harness (install in `tmp/opencode/imgwork/test-dock.mjs`):
+  hidden on load, shows past the hero CTA, hides on `#get`, dead click shows
+  dock + hint, control clicks ignored, `×` persists, dock link is the APK with
+  the right event/placement, download click hides it, EN copy present.
+- README landing bullet 9 + event table/placement/segments updated.

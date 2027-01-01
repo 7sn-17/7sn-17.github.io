@@ -121,6 +121,142 @@
     });
   }
 
+  /* ---------------------------- download dock ---------------------------- */
+  // A fixed pill whose whole card is a direct 64-bit download link. It appears
+  // once the hero CTA has scrolled out of the viewport, hides while the real
+  // download buttons in #get are on screen, and the × dismisses it for the
+  // session. A click on anything non-interactive ("dead click") or a long dwell
+  // on the hero nudges it up once per session with a short «اضغط هنا للتحميل»
+  // hint — so a visitor who taps the wrong thing is pointed at the download.
+  var dock = document.getElementById("dock");
+  if (dock) {
+    var dockHint = document.getElementById("dock-hint");
+    var dockX = dock.querySelector(".dock-x");
+    var heroCta = document.querySelector("header .cta .btn");
+    var getSec = document.getElementById("get");
+    var DOCK_OFF = "khatwa-dock-off";
+    var DOCK_HINT = "khatwa-dock-hint";
+    var DOCK_DONE = "khatwa-downloaded";
+    var dockOff = false;
+    var dockDone = false;
+    var dockNudged = false;
+    var hintTimer = 0;
+    try {
+      dockOff = sessionStorage.getItem(DOCK_OFF) === "1";
+      dockDone = sessionStorage.getItem(DOCK_DONE) === "1";
+    } catch (e) {}
+
+    var dockShow = function () {
+      dock.classList.add("show");
+    };
+    var dockHide = function () {
+      dock.classList.remove("show");
+      if (dockHint) dockHint.hidden = true;
+    };
+    var inGet = function () {
+      if (!getSec) return false;
+      var r = getSec.getBoundingClientRect();
+      var vh = window.innerHeight || 0;
+      return r.top < vh * 0.92 && r.bottom > 70;
+    };
+    var pastHero = function () {
+      if (heroCta) return heroCta.getBoundingClientRect().bottom < 0;
+      return (window.pageYOffset || 0) > (window.innerHeight || 0) * 0.7;
+    };
+    var dockUpdate = function () {
+      if (dockOff || dockDone) {
+        dockHide();
+        return;
+      }
+      if (inGet()) {
+        dockHide();
+        return;
+      }
+      if (pastHero() || dockNudged) dockShow();
+      else dockHide();
+    };
+    var dockNudge = function () {
+      if (dockOff || dockDone) return;
+      var seen = false;
+      try {
+        seen = sessionStorage.getItem(DOCK_HINT) === "1";
+      } catch (e) {}
+      if (seen) return;
+      try {
+        sessionStorage.setItem(DOCK_HINT, "1");
+      } catch (e) {}
+      dockNudged = true;
+      dockShow();
+      if (dockHint) {
+        dockHint.hidden = false;
+        window.clearTimeout(hintTimer);
+        hintTimer = window.setTimeout(function () {
+          dockHint.hidden = true;
+        }, 7000);
+      }
+    };
+    var finishDock = function () {
+      dockDone = true;
+      try {
+        sessionStorage.setItem(DOCK_DONE, "1");
+      } catch (e) {}
+      if (dockHint) dockHint.hidden = true;
+      dockHide();
+    };
+    var dockTick = false;
+    window.addEventListener(
+      "scroll",
+      function () {
+        if (dockTick) return;
+        dockTick = true;
+        var run = function () {
+          dockTick = false;
+          dockUpdate();
+        };
+        if (window.requestAnimationFrame) window.requestAnimationFrame(run);
+        else window.setTimeout(run, 60);
+      },
+      { passive: true }
+    );
+    window.addEventListener("resize", dockUpdate, { passive: true });
+    dockUpdate();
+
+    if (dockX) {
+      dockX.addEventListener("click", function () {
+        dockOff = true;
+        try {
+          sessionStorage.setItem(DOCK_OFF, "1");
+        } catch (e) {}
+        dockHide();
+      });
+    }
+
+    document.addEventListener("click", function (e) {
+      var t = e.target;
+      if (!t || !t.closest) return;
+      if (
+        t.closest('[data-umami-event="download-64bit"]') ||
+        t.closest('[data-umami-event="download-32bit"]') ||
+        t.closest('[data-umami-event="store-apkpure"]')
+      ) {
+        finishDock();
+        return;
+      }
+      if (
+        t.closest(
+          "a, button, input, select, textarea, label, summary, [role='button'], [data-umami-event]"
+        )
+      )
+        return;
+      dockNudge();
+    });
+
+    window.setTimeout(function () {
+      if (document.hidden || dockOff || dockDone) return;
+      if (!dock.classList.contains("show")) dockNudge();
+    }, 18000);
+  }
+
   /* ----------------------- release statistics mirror -------------------- */
   // Two sources, in order:
   //
@@ -202,9 +338,9 @@
     if (!a64) {
       // No 64-bit build in the latest release: never hand a 64-bit phone a
       // 32-bit APK — send it to the releases page instead.
-      var link64 = document.getElementById("a64");
-      if (link64) {
-        link64.setAttribute(
+      var links64 = document.querySelectorAll("#a64, #a64s");
+      for (var li = 0; li < links64.length; li++) {
+        links64[li].setAttribute(
           "href",
           "https://github.com/7sn-17/khatwa/releases/latest"
         );
