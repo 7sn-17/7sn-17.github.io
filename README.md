@@ -113,7 +113,7 @@ and only the plumbing changed:
 6. **Khatma calculator** (`section.khatma`): page chips 1 / 2 / 3 / 5 / 10 and
    the big number of days to finish the 604-page khatmah (5 pages → **121
    days**), counting to the new figure on each tap.
-7. **Install** (`#get`): the 64-bit button (`#a64`), the 32-bit line button
+7. **Install** (`#get`): the 64-bit button (`#a64`, «تحميل الآن» / “Download now”), the 32-bit line button
    and «أو من تيليجرام أو APKPure» (self-hosted APKPure mark,
    `assets/img/stores/apkpure.png`) come first, right under the heading — so
    the hero CTA «احصل على التطبيق» lands on them without scrolling — followed

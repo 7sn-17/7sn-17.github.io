@@ -801,3 +801,12 @@ Owner device feedback (Dec 30):
   streaks — Arabic-first and ad-free") is gone, so WhatsApp/Telegram previews
   stay short.
 - README landing bullets + event table updated.
+
+## Iteration 15 — clearer stats label + shorter download button (applied)
+
+- Stats band's downloads card label changed from «تحميل» / "Downloads" to
+  **«عدد التحميلات» / "Total downloads"** so it can never be mistaken for a
+  download button next to the number.
+- The 64-bit APK button (`#a64`) text shortened from «تحميل 64-بت» / "Download
+  64-bit" to **«تحميل الآن» / "Download now"** (event stays `download-64bit`).
+  The 32-bit line button keeps «للأجهزة القديمة 32-بت».
