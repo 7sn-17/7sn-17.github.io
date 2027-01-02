@@ -852,3 +852,52 @@ no-arm64 fallback selector now covers `#a64, #a64s, #dock-hint`. Clicking the
 bubble runs the same download and `finishDock()` retires the dock for the
 session. Behaviour unchanged otherwise: hint appears once per session (dead
 click or 18 s hero dwell), auto-hides after 7 s.
+
+
+## Iteration 18 — Google Play–ready Privacy Policy + Terms (AR/EN, applied)
+
+Owner prompt: rewrite the four legal pages (same design, no new components) for
+Google Play acceptance and literal Data Safety parity.
+
+- **Privacy (12 cards, last updated 2 January 2027):** kept every old id
+  (`overview, what-we-use, how-we-use, sharing, security, rights, deletion,
+  children, contact`) and added `location`, `firebase`, `data-safety`.
+  Location card: on-device prayer times only, optional permission, manual city,
+  local storage, travel refresh stays local. Data card: account (name/email/
+  photo), uploaded content, activity (groups, wird, pages, reading position,
+  points/streaks/freeze, adhkar, nudges, badges, invitations, notifications),
+  device token (Firebase installation ID) + IP at registration, Firebase usage/
+  crash data; no location on servers, contacts, messages or financial data.
+  Firebase by name: Cloud Messaging, Analytics, Crashlytics; never ads/ad
+  tracking. Service providers by name: Supabase (database/account/groups/wird/
+  sync/functions), Google (sign-in + Firebase), ImageKit (pictures), Quran
+  Foundation / QuranCDN and MP3Quran (recitation audio/catalog/timings, no
+  account data sent). Data Safety card maps Personal info, Photos, App activity,
+  Device/other IDs, App info & performance, Location (device-only), no ads/sale.
+  Retention: notifications 7 days, logs and backups ≤30 days. Deletion card:
+  Settings → Delete account immediately, or the web link
+  `https://7sn-17.github.io/privacy#deletion` (EN `/en/privacy#deletion`) via
+  the email icon, ≤30 days; what is deleted (profile, memberships, wird/pages/
+  points/streaks/freeze/reading position/adhkar/badges/invitations, device token,
+  notifications, auth account); what remains (group not deleted, ownership to
+  oldest remaining member or group removed if none, shared group content stays,
+  needed security/admin records, backups ≤30 days).
+- **Terms (9 cards, same date):** all old ids kept. Free app with no ads/no
+  purchases, Google sign-in + 13+, acceptable use now names gaming points/
+  streaks/invitation codes/mazayada/ranking and bug exploitation, suspension/
+  banning without notice in serious cases; points no cash value and correctable;
+  mushaf card renamed «المصحف والمحتوى الديني والتحديثات» and lists sources:
+  printed mushaf is the reference, Madinah layout (QCF) with King Fahd Complex
+  fonts, Al-Muyassar (King Fahd Complex, 1.0.0), Al-Mukhtasar (Tafsir Center),
+  Athkari 4.0.10 adhkar/duas + Muhannad font (Apache 2.0), recitation from Quran
+  Foundation (QuranCDN) and MP3Quran; **no QuranEnc attribution** (owner rule);
+  updates from Google Play or the official source (site, Telegram channel,
+  releases page); liability adds religious texts do not replace printed mushaf/
+  scholars.
+- **Unchanged:** page design/CSS, header/footer, analytics & clarity scripts,
+  contact circles only, section-id parity AR↔EN (check_site green),
+  html-validate 0 errors. App links verified in the app repo
+  (`AppConstants.privacyPolicyUrl/termsOfUseUrl` → /privacy, /en/privacy,
+  /terms, /en/terms used by About and Login; static pages need no sign-in).
+- README legal section rewritten; stale «privacy §12 (Umami/Clarity)» notes in the
+  analytics docs updated to say vendor names are kept out of the legal pages.

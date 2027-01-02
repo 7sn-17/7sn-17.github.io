@@ -146,20 +146,32 @@ visible.
 
 `privacy.html` / `terms.html` and their `/en/` twins are **short and plain on
 purpose** (owner, Dec 2026): a dark `page-head` hero with just the H1, one
-sentence and one `.doc-meta` pill (last update) — no eyebrow, no TOC, no
-compliance table — then a centred column of nine short white cards (`.doc`,
-max-width 760px), each a lime `n` medallion, a heading and two or three
-sentences. Privacy covers: overview, data used, how it is used, sharing &
-processors (generic), security & retention, rights, account deletion,
-children & changes, contact. Terms covers: acceptance & eligibility, the app,
-account, acceptable use, content & ownership, points & ranking, the mushaf &
-updates, liability, changes & contact. What the policy deliberately **does
-not** contain: analytics names (Umami / Clarity), backend/monitoring provider
-names (Supabase, Firebase, Crashlytics, ImageKit, GitHub, jsDelivr),
-duplicated rights lists or boilerplate. The last card ends with the `.contact-row` — three moss circles
-(WhatsApp · Telegram · Email, the same inline sprite glyphs, `aria-label` +
-`title`, no visible text). Section ids match between AR and EN (`check_site`
-asserts the parity).
+sentence and `.doc-meta` pills (last update, app id) — no eyebrow, no TOC, no
+compliance table — then a centred column of white cards (`.doc`, max-width
+760px), each a lime `n` medallion, a heading and calm body copy. Privacy (12
+cards, last updated 2 January 2027, Google Play–ready) covers: overview,
+location (on-device prayer times, optional permission, manual city, local
+storage), everything collected (account, uploaded content, activity, device
+token/IP, Firebase usage & crash data), how it is used, Firebase by name
+(Cloud Messaging / Analytics / Crashlytics, no ads/ad tracking), sharing &
+service providers by name (Supabase, Google, ImageKit, Quran Foundation /
+QuranCDN, MP3Quran), the Google Play Data Safety mapping, security & retention
+(7-day notifications, ≤30-day logs/backups), rights, account deletion (in-app
+plus the web link `https://7sn-17.github.io/privacy#deletion` /
+`/en/privacy#deletion`, what is deleted, what remains, oldest-member group
+transfer, ≤30 days), children & changes, and contact. Terms (9 cards, same
+date) covers acceptance & 13+, the free no-ads/no-purchases app, account &
+Google sign-in, acceptable use (no gaming points/invitations/mazayada,
+suspension), content & ownership, points with no cash value, the mushaf &
+religious-content sources (printed mushaf is the reference; Al-Muyassar by
+King Fahd Complex; Al-Mukhtasar by Tafsir Center; Athkari 4.0.10 adhkar +
+Muhannad font; Quran Foundation/QuranCDN and MP3Quran recitation) plus updates
+from the store/official source, liability, and changes & contact. The policy
+deliberately does **not** name the website's own analytics (Umami / Clarity)
+and has no QuranEnc attribution. The last card ends with the `.contact-row` —
+three moss circles (WhatsApp · Telegram · Email, the same inline sprite glyphs,
+`aria-label` + `title`, no visible text). Section ids match between AR and EN
+(`check_site` asserts the parity).
 
 `404.html` is a dark hero with the big lime `404`, an Arabic explanation and
 three buttons, the English block below on paper, and the same footer.
@@ -404,8 +416,9 @@ heatmaps and session recordings.
   delegated listener). If Clarity is blocked, every call is a silent no-op with
   zero console errors.
 - **Privacy:** Clarity may use cookies and collect aggregate / session data; it
-  is never used for advertising and no data is sold. Disclosed in the privacy
-  policy §12 alongside Umami.
+  is never used for advertising and no data is sold. Kept out of the legal pages
+  on purpose (owner request: no website-analytics vendor names there); the app's
+  Firebase analytics/crash services are named in the Privacy Policy.
 
 ### Free plan
 
@@ -467,9 +480,10 @@ Umami Cloud counts every visit. To keep your own traffic out, use the dashboard
 Umami sets no cookies and stores no IP addresses or personal data — only
 aggregate counts (page, referrer, browser/OS, country). Microsoft Clarity uses
 cookies and may collect aggregate interaction data and session recordings.
-Neither is used for advertising and no data is sold. This is described in the
-privacy policy §12 (*Website analytics (Umami and Clarity)* / «تحليلات الموقع
-(Umami وClarity)») and applies to the **website only**, not the Android app.
+Neither is used for advertising and no data is sold. This applies to the
+**website only**, not the Android app, and the legal pages intentionally carry
+no website-analytics vendor names (owner request); the app's Firebase services
+are disclosed by name in the Privacy Policy.
 
 ## App
 

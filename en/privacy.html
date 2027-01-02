@@ -59,7 +59,7 @@
     <h1>Privacy Policy</h1>
     <p>We respect your data: we collect only the minimum Khatwa needs to run, never sell it, and show no ads.</p>
     <div class="doc-meta">
-        <span>Last updated: 29 December 2026</span>
+        <span>Last updated: 2 January 2027</span>
         <span>Applies to: Khatwa — com.hasan.khatwa</span>
     </div>
   </div>
@@ -69,51 +69,100 @@
   <div class="doc">
       <section id="overview">
         <h2><span class="n">1.</span> Overview</h2>
-        <p>Khatwa is a free Android app for your daily Qur'an wird with your group, run by Hasan (@7sn-17), referred to here as “we”. We build on data minimisation: we collect only what running the service needs.</p>
+        <p>Khatwa is a free Android app for your daily Qur'an wird with your group, run by Hasan (@7sn-17), referred to here as “we”. We apply data minimisation: we collect only what running the service needs, never sell your data, and show no ads. This policy covers the Khatwa app and its official website.</p>
       </section>
 
-      <section id="what-we-use">
-        <h2><span class="n">2.</span> What we use</h2>
-        <p>We keep to the minimum needed to run Khatwa:</p>
-          <ul>
-            <li>Your account details (name, email, picture) to sign in.</li>
-            <li>Your activity: your groups, wird and progress, points and streaks, and reading position.</li>
-            <li>Your device token for the notifications you enable.</li>
+      <section id="location">
+        <h2><span class="n">2.</span> Location</h2>
+        <ul>
+            <li>Your location is used to calculate prayer times on your device only; it is never sent to our servers or shared with anyone.</li>
+            <li>The permission is optional: you can decline it and pick your city manually from the list, and prayer times still work.</li>
+            <li>Your coordinates or city and prayer settings are stored on your phone only (local storage). If you turn on “Travel refresh”, the device periodically updates the times when you travel, still on-device.</li>
           </ul>
       </section>
 
+      <section id="what-we-use">
+        <h2><span class="n">3.</span> What we collect</h2>
+        <p>We keep to the minimum needed to run Khatwa:</p>
+          <ul>
+            <li><strong>Account details:</strong> the name, email and profile picture from signing in with Google.</li>
+            <li><strong>Content you add:</strong> your profile picture, your group’s name and picture, and the text of reports and suggestions.</li>
+            <li><strong>Your activity:</strong> your groups and membership, wird, assignments and mazayada, pages read and khatmah progress, reading position, points, streaks and freeze, adhkar, encouragement, achievements and badges, invitations, codes and rewards, and your notifications.</li>
+            <li><strong>Device data:</strong> the notification token (Firebase installation ID) to send the notifications you enable, and the IP address recorded at device registration to protect the service from misuse.</li>
+            <li><strong>Usage and crash data:</strong> aggregate usage analytics and crash reports through Firebase (see the Firebase card).</li>
+          </ul>
+          <p>We do not collect your location on our servers, nor your contacts, messages or financial data.</p>
+      </section>
+
       <section id="how-we-use">
-        <h2><span class="n">3.</span> How we use it</h2>
-        <p>To run the service, sync your group's wird, show your progress, send the alerts you choose, protect the app from misuse and keep it stable. No ads, no ad tracking, and we never sell your data.</p>
+        <h2><span class="n">4.</span> How we use it</h2>
+        <p>To run your account, sync your group’s wird, show your progress and ranking, send the alerts you choose, manage groups, joins and reports, protect the service from misuse and gaming, and keep the app stable. No ads, no ad tracking, no selling data and no commercial use of it.</p>
+      </section>
+
+      <section id="firebase">
+        <h2><span class="n">5.</span> Firebase (Google)</h2>
+        <p>We use Google’s Firebase services for these purposes only:</p>
+          <ul>
+            <li><strong>Cloud Messaging:</strong> delivers the notifications you enable to your device through its notification token.</li>
+            <li><strong>Analytics:</strong> aggregate usage analytics (screens, events and device/app information such as model, OS version and app version) to improve the app.</li>
+            <li><strong>Crashlytics:</strong> crash reports, logs and the device state at the time of a crash, to fix problems.</li>
+          </ul>
+          <p>We do not use Firebase for advertising or ad tracking, we do not sell its data, and only Google, as the service provider, accesses it.</p>
       </section>
 
       <section id="sharing">
-        <h2><span class="n">4.</span> Sharing &amp; processors</h2>
-        <p>We rely on trusted service providers to run the app (data hosting, notifications and images), and they see data only as needed to provide the service. We may disclose data where the law requires it.</p>
+        <h2><span class="n">6.</span> Sharing and service providers</h2>
+        <p>We rely on trusted service providers, and each sees only what its service needs:</p>
+          <ul>
+            <li><strong>Supabase:</strong> hosting the database, account, group and wird data, sync and functions.</li>
+            <li><strong>Google:</strong> Google sign-in, plus the Firebase services above.</li>
+            <li><strong>ImageKit:</strong> hosting and delivering uploaded pictures (profile and group pictures).</li>
+            <li><strong>Quran Foundation (QuranCDN):</strong> fetching reciter lists, recitation audio and timings for playback; we send it no account data.</li>
+            <li><strong>MP3Quran:</strong> fetching recitation audio and timings for some reciters; we send it no account data.</li>
+          </ul>
+          <p>We never sell your data or share it with advertisers or data brokers, and we disclose it only where the law requires it or to protect the app’s and users’ rights.</p>
+      </section>
+
+      <section id="data-safety">
+        <h2><span class="n">7.</span> Google Play Data Safety</h2>
+        <p>This policy matches what we declare in the Google Play Data Safety form:</p>
+          <ul>
+            <li><strong>Personal info</strong> (name, email, profile picture): collected and linked to the account, for account management and app functionality.</li>
+            <li><strong>Photos</strong> you upload for your profile or group: collected for app functionality.</li>
+            <li><strong>App activity</strong> (groups, wird and progress, points and streaks, reading position, adhkar, invitations, reports and suggestions): collected and linked to the account, for the service, integrity and anti-abuse.</li>
+            <li><strong>Device or other IDs</strong> (notification token, IP address): collected for notifications and service security.</li>
+            <li><strong>App info and performance</strong> (crash reports and aggregate analytics): collected for stability and performance.</li>
+            <li><strong>Location:</strong> used on the device only and not collected on our servers.</li>
+          </ul>
+          <p>This data is shared only with the service providers named above, is never used for advertising and is never sold.</p>
       </section>
 
       <section id="security">
-        <h2><span class="n">5.</span> Security &amp; retention</h2>
-        <p>Data is encrypted in transit, stored securely and accessed with the least privilege needed. We keep it while your account exists, and delete it when you delete your account.</p>
+        <h2><span class="n">8.</span> Security and retention</h2>
+        <p>Data is encrypted in transit, stored with limited permissions and least-privilege access. We keep it while your account exists; notifications are removed after 7 days, and limited logs and periodic backups are erased within 30 days at most.</p>
       </section>
 
       <section id="rights">
-        <h2><span class="n">6.</span> Your rights</h2>
-        <p>You can access, correct or delete your data, object to its processing, or request a copy — reach us through the icons below.</p>
+        <h2><span class="n">9.</span> Your rights</h2>
+        <p>You can access, correct or delete your data, object to its processing, request a copy, or withdraw notification and location permissions from your device settings. Contact us through the icons below and we will respond within 30 days at most.</p>
       </section>
 
       <section id="deletion">
-        <h2><span class="n">7.</span> Deleting your account</h2>
-        <p>Choose “Delete account” in the app's settings, or reach us. Deletion is final: any group you own passes to its oldest remaining member (or ends if none), and your profile and activity are removed.</p>
+        <h2><span class="n">10.</span> Deleting your account</h2>
+        <p>You can delete your account from the app: <strong>Settings → “Delete account”</strong> and confirm; deletion runs immediately. Or from the web through this page’s link: <code>https://7sn-17.github.io/en/privacy#deletion</code> by sending your request from your account’s email using the email icon below; we verify account ownership and complete the request within 30 days at most.</p>
+          <ul>
+            <li><strong>What is deleted:</strong> your profile (name, email, picture), group memberships, your assignments, wird, pages, points, streaks, freeze, reading position, adhkar, achievements and invitations, your device notification token and notifications, and the sign-in account itself.</li>
+            <li><strong>What remains:</strong> your group is not deleted; if you own or administer it, administration passes automatically to its oldest remaining member, and if nobody remains the group is removed. Shared group content stays for the other members, and security and administrative records needed to prevent abuse and comply with the law may remain. Backups are erased within 30 days at most.</li>
+          </ul>
       </section>
 
       <section id="children">
-        <h2><span class="n">8.</span> Children &amp; changes</h2>
-        <p>The app is not directed to children under 13. We may update this policy when needed and will post the date above, and tell you about material changes inside the app.</p>
+        <h2><span class="n">11.</span> Children and changes</h2>
+        <p>The app is not directed to children under 13, and we do not knowingly collect their data; if you learn a child under 13 has an account, contact us to delete it. We may update this policy when needed and will post the date above, and tell you about material changes inside the app.</p>
       </section>
 
       <section id="contact">
-        <h2><span class="n">9.</span> Contact</h2>
+        <h2><span class="n">12.</span> Contact</h2>
         <p>For any question or request about your data:</p>
         <div class="contact-row">
 
