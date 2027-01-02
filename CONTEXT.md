@@ -901,3 +901,34 @@ Google Play acceptance and literal Data Safety parity.
   /terms, /en/terms used by About and Login; static pages need no sign-in).
 - README legal section rewritten; stale «privacy §12 (Umami/Clarity)» notes in the
   analytics docs updated to say vendor names are kept out of the legal pages.
+
+
+## Iteration 19 — standalone account-deletion page (AR/EN, applied)
+
+Google Play needs a dedicated account-deletion page. Added `delete-account.html`
+and `en/delete-account.html` (same design system: dark `page-head` hero + `.doc`
+cards + footer) live at `/delete-account` and `/en/delete-account`, no login.
+
+- **Six cards** (`overview, in-app, web, verify, what-happens, links`, numbering
+  1–6, last updated 2 January 2027): permanent-deletion warning; in-app
+  Settings → «حذف الحساب» → confirm (runs immediately); web path without the app
+  via a `.btn` `mailto:` to `hasantaha5689@gmail.com` with ready subject
+  «طلب حذف حساب خطوة» / "Request to delete Khatwa account" + body, the explicit
+  same-account-email warning, and the support email link; ownership verification
+  (never delete from an address written inside a message; confirm via the
+  registered email on doubt); what is deleted / what remains (group admin to
+  oldest remaining member or group removed, shared group content, security
+  records) + web request ≤30 days after verification and backups ≤30 days;
+  links to privacy/terms/support + date.
+- **Privacy deletion card** now links to `delete-account` (AR) /
+  `../delete-account` (EN) instead of only the `#deletion` code URL; the section
+  id `deletion` stays.
+- **CSS:** one scoped rule `.doc .btn` (compact lime button inside cards, no
+  underline) — no design change elsewhere. `site.css?v` re-stamped site-wide.
+- **Tooling/docs:** `stamp_assets.mjs` and `check_site.mjs` now include the two
+  pages (bilingual section-id parity checked), `sitemap.xml` has both URLs with
+  hreflang, README URLs/tree/legal/event table updated (`delete-account-email`
+  Umami event on the mailto button; scripts untouched), CONTEXT updated.
+- Verified: `check_site` green (6 delete-account sections match AR↔EN),
+  `html-validate` 0 errors across all 9 pages, mailto subject/body decode
+  correctly, all pages live over HTTP 200 without login.

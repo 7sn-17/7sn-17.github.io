@@ -3,8 +3,9 @@
 The official, bilingual (Arabic-first + English) static website for **Khatwa
 (خطوة)** — a free daily *group* Quran wird app for Android.
 
-It hosts the landing page, the Privacy Policy and the Terms of Service, and is
-published with **GitHub Pages** straight from this repository (no build step).
+It hosts the landing page, the Privacy Policy, the Terms of Service and the
+account-deletion page, and is published with **GitHub Pages** straight from this
+repository (no build step).
 
 ## Live URLs
 
@@ -13,6 +14,7 @@ published with **GitHub Pages** straight from this repository (no build step).
 | Landing | https://7sn-17.github.io/ | https://7sn-17.github.io/en/ |
 | Privacy | https://7sn-17.github.io/privacy | https://7sn-17.github.io/en/privacy |
 | Terms | https://7sn-17.github.io/terms | https://7sn-17.github.io/en/terms |
+| Delete account | https://7sn-17.github.io/delete-account | https://7sn-17.github.io/en/delete-account |
 
 ## Structure
 
@@ -21,13 +23,15 @@ published with **GitHub Pages** straight from this repository (no build step).
 ├── index.html            # Arabic landing (root, RTL)
 ├── privacy.html          # Arabic privacy policy   → /privacy
 ├── terms.html            # Arabic terms            → /terms
+├── delete-account.html   # Arabic account deletion → /delete-account
 ├── 404.html              # bilingual not-found page
 ├── robots.txt
 ├── sitemap.xml
 ├── en/                   # English mirror (LTR)
 │   ├── index.html
 │   ├── privacy.html
-│   └── terms.html
+│   ├── terms.html
+│   └── delete-account.html
 ├── data/
 │   └── download-stats.json # mirrored release counters (read by the stats band, no API)
 ├── assets/
@@ -157,8 +161,8 @@ token/IP, Firebase usage & crash data), how it is used, Firebase by name
 service providers by name (Supabase, Google, ImageKit, Quran Foundation /
 QuranCDN, MP3Quran), the Google Play Data Safety mapping, security & retention
 (7-day notifications, ≤30-day logs/backups), rights, account deletion (in-app
-plus the web link `https://7sn-17.github.io/privacy#deletion` /
-`/en/privacy#deletion`, what is deleted, what remains, oldest-member group
+plus the standalone page `https://7sn-17.github.io/delete-account` /
+`/en/delete-account`, what is deleted, what remains, oldest-member group
 transfer, ≤30 days), children & changes, and contact. Terms (9 cards, same
 date) covers acceptance & 13+, the free no-ads/no-purchases app, account &
 Google sign-in, acceptable use (no gaming points/invitations/mazayada,
@@ -172,6 +176,18 @@ and has no QuranEnc attribution. The last card ends with the `.contact-row` —
 three moss circles (WhatsApp · Telegram · Email, the same inline sprite glyphs,
 `aria-label` + `title`, no visible text). Section ids match between AR and EN
 (`check_site` asserts the parity).
+
+`delete-account.html` / `en/delete-account.html`
+(`/delete-account`, `/en/delete-account`) are the standalone Google Play
+account-deletion page in the same design (hero + six cards: permanent deletion
+warning, in-app Settings → Delete account, a web `mailto:` button to support
+with the ready subject «طلب حذف حساب خطوة» / "Request to delete Khatwa account"
+and an explicit same-account-email warning, ownership verification (confirmation
+sent to the registered email on doubt), what is deleted/remains plus the ≤30-day
+web/backup timings, and links to privacy/terms/support with the update date).
+They open with no login, are in `sitemap.xml`, and `check_site` checks their
+bilingual parity; the privacy deletion card links to this page instead of only
+`#deletion`.
 
 `404.html` is a dark hero with the big lime `404`, an Arabic explanation and
 three buttons, the English block below on paper, and the same footer.
@@ -438,6 +454,7 @@ names/values, and favour few, meaningful events over high-frequency ones.
 | `nav-features`, `footer-telegram` | the footer App column (Features, App channel) | `lang` |
 | `footer-privacy`, `footer-terms` | the footer Legal column | `lang` |
 | `contact-email`, `contact-whatsapp`, `contact-telegram` | mailto / wa.me / t.me links | `lang` |
+| `delete-account-email` | the ready-subject mailto button on the delete-account pages | `lang` |
 | `scroll-50`, `scroll-90` | once each per page load | `lang` |
 | `engaged-30s`, `engaged-120s` | 30 s / 120 s of visible time, once each | `lang` |
 | `page-404` | the 404 page | `path`, `lang` |

@@ -18,10 +18,12 @@ const PAGES = [
   'index.html',
   'privacy.html',
   'terms.html',
+  'delete-account.html',
   '404.html',
   'en/index.html',
   'en/privacy.html',
   'en/terms.html',
+  'en/delete-account.html',
 ];
 
 let errors = 0;
@@ -131,7 +133,11 @@ for (const page of PAGES) {
 function sectionIds(file) {
   return [...read(file).matchAll(/<section\b[^>]*\bid="([^"]+)"/gi)].map((m) => m[1]).sort();
 }
-for (const [ar, en] of [['privacy.html', 'en/privacy.html'], ['terms.html', 'en/terms.html']]) {
+for (const [ar, en] of [
+  ['privacy.html', 'en/privacy.html'],
+  ['terms.html', 'en/terms.html'],
+  ['delete-account.html', 'en/delete-account.html'],
+]) {
   console.log(`\nparity ${ar} ↔ ${en}`);
   const a = sectionIds(ar);
   const b = sectionIds(en);

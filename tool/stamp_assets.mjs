@@ -23,10 +23,12 @@ const PAGES = [
   "index.html",
   "privacy.html",
   "terms.html",
+  "delete-account.html",
   "404.html",
   "en/index.html",
   "en/privacy.html",
   "en/terms.html",
+  "en/delete-account.html",
 ];
 
 // Match `assets/css/site.css`, `../assets/css/site.css` and `/assets/css/site.css`,
